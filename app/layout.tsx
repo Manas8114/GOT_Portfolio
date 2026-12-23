@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-import { Noto_Serif_JP, Inter, Space_Grotesk, Archivo } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import Cursor from "@/components/Cursor";
-import ContactBadge from "@/components/ContactBadge";
-import LoadingScreen from "@/components/LoadingScreen";
-import StickyNoteCTA from "@/components/StickyNoteCTA";
+import SiteFooter from "@/components/layout/SiteFooter";
+import SiteHeader from "@/components/layout/SiteHeader";
+import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 
-const notoSerifJP = Noto_Serif_JP({
-  variable: "--font-noto-serif",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -16,43 +15,28 @@ const notoSerifJP = Noto_Serif_JP({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space",
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Manas | Creative Technologist & Builder",
-  description:
-    "Portfolio of Manas - AI researcher, full-stack architect, and relentless builder. Exploring uncertainty quantification, intent-driven systems, and explainable AI.",
-  keywords: [
-    "Manas",
-    "Creative Technologist",
-    "Full Stack Developer",
-    "AI Researcher",
-    "Machine Learning",
-    "Software Engineer",
-    "Portfolio",
-    "Next.js",
-    "React",
-    "Python",
-  ],
-  authors: [{ name: "Manas", url: "https://manas.dev" }],
-  creator: "Manas",
-  publisher: "Manas",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${siteName} — Research Portfolio`,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,
@@ -66,21 +50,25 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "https://manas.dev",
-    title: "Manas | Creative Technologist & Builder",
-    description:
-      "AI researcher, full-stack architect, and relentless builder. Explore my scrapbook of projects, research, and technical arsenal.",
-    siteName: "Manas Portfolio",
+    locale: "en_IE",
+    url: "/",
+    title: `${siteName} — Research Portfolio`,
+    description: siteDescription,
+    siteName,
+    images: [socialImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Manas | Creative Technologist & Builder",
-    description:
-      "AI researcher, full-stack architect, and relentless builder. Explore my scrapbook of projects, research, and technical arsenal.",
-    creator: "@Manas",
+    title: `${siteName} — Research Portfolio`,
+    description: siteDescription,
+    images: [socialImage],
   },
   category: "technology",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#08090D",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -89,16 +77,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth relative overflow-x-hidden" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className={`${notoSerifJP.variable} ${inter.variable} ${spaceGrotesk.variable} ${archivo.variable} antialiased paper-texture`}
-      >
-        <LoadingScreen />
-        <Cursor />
-        {children}
-        <StickyNoteCTA />
-        <ContactBadge />
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetBrainsMono.variable}`}
+    >
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <SiteHeader />
+        <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </div>
+        <SiteFooter />
       </body>
     </html>
   );
