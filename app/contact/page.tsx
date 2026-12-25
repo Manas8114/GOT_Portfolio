@@ -8,6 +8,11 @@ export const metadata = routeMetadata({
   description: `Contact ${profile.name}, ${profile.headline}, based in ${profile.location}. ${profile.positioning} Research interests: ${profile.researchInterests.join(', ')}.`,
   path: '/contact',
   keywords: [profile.name, 'contact', profile.location, 'University College Dublin', ...profile.researchInterests],
+  social: {
+    title: 'Contact',
+    kicker: 'Dublin / UCD',
+    subtitle: `Get in touch with ${profile.name} about research and engineering — email, LinkedIn, or GitHub.`,
+  },
 });
 
 const shellClass = 'mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12';

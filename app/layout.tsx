@@ -6,6 +6,7 @@ import { NeuralBrainBackground } from "@/components/home/NeuralBrainBackground";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
+import { LAB_THEME_INIT_SCRIPT } from "@/lib/lab-theme";
 
 const displayFont = Fraunces({
   variable: "--font-display",
@@ -83,8 +84,12 @@ export default function RootLayout({
   return (
     <html
       lang="en-IE"
+      suppressHydrationWarning
       className={`${displayFont.variable} ${bodyFont.variable} ${codeFont.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LAB_THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content

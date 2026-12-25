@@ -12,6 +12,12 @@ export const metadata = routeMetadata({
     ...featuredProjects.map((project) => project.title),
     ...new Set(featuredProjects.flatMap((project) => project.technologies)),
   ],
+  social: {
+    title: "Projects & Case Studies",
+    kicker: "Selected work",
+    subtitle:
+      "Reinforcement learning, GPU-accelerated Bayesian optimisation, O-RAN self-healing, causal ML, multi-agent systems, and NLP.",
+  },
 });
 
 const shellClass = "mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12";

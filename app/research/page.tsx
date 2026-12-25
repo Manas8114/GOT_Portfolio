@@ -18,6 +18,12 @@ export const metadata = routeMetadata({
     "ICICV 2026",
     ...new Set(publications.flatMap((publication) => [...publication.topics, ...publication.methodology])),
   ],
+  social: {
+    title: "Research & Publications",
+    kicker: "Public record",
+    subtitle:
+      "Reinforcement learning, explainable AI, and intelligent systems — 2026 publications with their presentation and copyright status shown.",
+  },
 });
 
 const relatedProjectSlugs: Record<string, string[]> = {

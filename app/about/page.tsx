@@ -19,6 +19,11 @@ export const metadata = routeMetadata({
   description: `${profile.name} — ${profile.headline}. ${profile.positioning} Research interests include ${profile.researchInterests.join(', ')}.`,
   path: '/about',
   keywords: [profile.name, 'University College Dublin', 'UCD', 'Dublin', ...profile.researchInterests],
+  social: {
+    title: 'About Manas Sharma',
+    kicker: 'Profile',
+    subtitle: 'MSc Data and Computational Science at University College Dublin — reinforcement learning, Bayesian ML, and deployed AI.',
+  },
 });
 
 const focusClass =

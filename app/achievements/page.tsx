@@ -12,6 +12,11 @@ export const metadata = routeMetadata({
     .join('; ')}.`,
   path: '/achievements',
   keywords: [profile.name, ...achievements.map((achievement) => `${achievement.placement} ${achievement.title}`)],
+  social: {
+    title: 'Awards & Achievements',
+    kicker: 'Competition and paper awards',
+    subtitle: `${achievements.length} awards, including first place at ITU Build-a-thon 4.0 and the UCD Hackathon, and Best Paper in Section at ICETEA 2026.`,
+  },
 });
 
 const shellClass = 'mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12';

@@ -158,7 +158,7 @@ export default function SiteHeader() {
           <button
             ref={paletteTriggerRef}
             type="button"
-            aria-label={paletteOpen ? "Close command palette" : "Open command palette"}
+            aria-label={paletteOpen ? "Search ⌘K — close command palette" : "Search ⌘K — open command palette"}
             aria-haspopup="dialog"
             aria-expanded={paletteOpen}
             aria-keyshortcuts="Control+K Meta+K"

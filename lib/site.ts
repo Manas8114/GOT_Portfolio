@@ -95,6 +95,8 @@ export interface RouteMetadataOptions {
   description: string;
   path: string;
   keywords?: string[];
+  /** Optional page-specific social card; defaults to the site card. */
+  social?: SocialImageOptions;
 }
 
 /** Metadata for a route, with canonical and Open Graph URLs resolved against siteUrl. */
@@ -103,10 +105,12 @@ export function routeMetadata({
   description,
   path,
   keywords,
+  social,
 }: RouteMetadataOptions): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonical = new URL(normalizedPath, `${siteUrl}/`).toString();
   const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
+  const image = social ? socialImageFor(social) : socialImage;
 
   return {
     title,
@@ -120,13 +124,13 @@ export function routeMetadata({
       title: fullTitle,
       description,
       siteName,
-      images: [socialImage],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [socialImage],
+      images: [image],
     },
   };
 }

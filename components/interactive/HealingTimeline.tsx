@@ -142,7 +142,7 @@ export function HealingTimeline({ className }: { className?: string }) {
             type="button"
             onClick={toggleRunning}
             aria-pressed={running}
-            aria-label={running ? "Pause the self-healing sequence" : "Play the self-healing sequence"}
+            aria-label={running ? "Pause sequence" : "Play sequence"}
             className={`${buttonClass} ${
               running
                 ? "border-primary bg-primary text-background hover:brightness-110"

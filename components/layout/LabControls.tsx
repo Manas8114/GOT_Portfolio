@@ -80,7 +80,7 @@ export function LabControls() {
       <button
         type="button"
         aria-pressed={soundOn}
-        aria-label={soundOn ? "Mute lab sound effects" : "Enable lab sound effects"}
+        aria-label={soundOn ? "Sound on — mute lab sound effects" : "Sound off — enable lab sound effects"}
         onClick={() => setSoundEnabled(!soundOn)}
         className="inline-flex h-8 items-center gap-1.5 border border-border px-2.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
       >
