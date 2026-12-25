@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import { LabAtmosphere } from "@/components/home/LabAtmosphere";
 import { NeuralBrainBackground } from "@/components/home/NeuralBrainBackground";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -94,7 +93,6 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <LabAtmosphere />
         <NeuralBrainBackground className="neural-brain pointer-events-none fixed -right-64 top-16 -z-10 w-[min(72rem,165vw)] opacity-[0.26] sm:-right-40 sm:opacity-30 lg:opacity-[0.34]" />
         <SiteHeader />
         <div id="main-content" tabIndex={-1} className="flex-1 outline-none">

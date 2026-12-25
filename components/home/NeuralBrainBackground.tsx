@@ -49,6 +49,20 @@ const edges = [
   [12, 13],
 ] as const;
 
+// Electric pulses: each travels a path of connected neurons, then the
+// destination neuron flares as the signal arrives. Paths are short
+// chains through the edge list so activity reads as propagation, not sparkle.
+const pulsePaths = [
+  [0, 6, 7, 11, 14],
+  [4, 8, 7, 6, 1],
+  [0, 1, 2, 3, 4],
+  [10, 11, 14, 12, 13],
+  [5, 0, 6, 2, 8],
+  [9, 8, 12, 7, 6],
+  [2, 7, 14, 11, 10],
+  [3, 8, 9, 13, 12],
+] as const;
+
 export function NeuralBrainBackground({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -76,7 +90,7 @@ export function NeuralBrainBackground({ className = "" }: { className?: string }
       />
       {edges.map(([from, to]) => (
         <line
-          key={`${from}-${to}`}
+          key={from + "-" + to}
           className="neural-synapse"
           x1={nodes[from][0]}
           y1={nodes[from][1]}
@@ -84,18 +98,53 @@ export function NeuralBrainBackground({ className = "" }: { className?: string }
           y2={nodes[to][1]}
         />
       ))}
+      {pulsePaths.map((path, pathIndex) => {
+        const points = path
+          .map((nodeIndex) => nodes[nodeIndex][0] + "," + nodes[nodeIndex][1])
+          .join(" ");
+        return (
+          <g key={"pulse-" + pathIndex}>
+            <polyline
+              points={points}
+              pathLength={100}
+              className="neural-pulse-trail"
+              style={{ animationDelay: (pathIndex * 1.7).toFixed(1) + "s" }}
+            />
+            <polyline
+              points={points}
+              pathLength={100}
+              className="neural-pulse-head"
+              style={{ animationDelay: (pathIndex * 1.7).toFixed(1) + "s" }}
+            />
+          </g>
+        );
+      })}
       {nodes.map(([cx, cy], index) => (
-        <g key={`${cx}-${cy}`}>
+        <g key={cx + "-" + cy}>
           <circle
             className="neural-node"
             cx={cx}
             cy={cy}
             r={index === 7 ? 13 : index % 3 === 0 ? 9 : 7}
-            style={{ animationDelay: `${index * 0.32}s` }}
+            style={{ animationDelay: (index * 0.32).toFixed(2) + "s" }}
           />
           <circle className="neural-node-core" cx={cx} cy={cy} r="2.4" />
         </g>
       ))}
+      {pulsePaths.map((path, pathIndex) => {
+        const dest = path[path.length - 1];
+        const [cx, cy] = nodes[dest];
+        return (
+          <circle
+            key={"flare-" + pathIndex}
+            className="neural-flare"
+            cx={cx}
+            cy={cy}
+            r="16"
+            style={{ animationDelay: (pathIndex * 1.7 + 4.2).toFixed(1) + "s" }}
+          />
+        );
+      })}
     </svg>
   );
 }
