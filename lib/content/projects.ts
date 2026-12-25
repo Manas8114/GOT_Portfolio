@@ -106,6 +106,7 @@ export const featuredProjects: Project[] = [
     technologies: ['LangGraph', 'LangChain', 'Multi-agent systems', 'Docker', 'GitHub Actions'],
     evidence: ['Finalist status', 'Documented CI pipeline'],
     metrics: [],
+    repositoryUrl: 'https://github.com/Manas8114/alphaevolve-provider-validator',
   },
   {
     slug: 'hate-speech-detection',
