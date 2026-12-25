@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { featuredProjects } from "@/lib/content/projects";
+import { notes } from "@/lib/content/notes";
 import { socialImageFor } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { projectBreadcrumbStructuredData } from "@/lib/structured-data";
@@ -108,6 +109,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
   const project = featuredProjects.find((item) => item.slug === slug);
   if (!project) notFound();
   const otherProjects = featuredProjects.filter((item) => item.slug !== project.slug);
+  const relatedNotes = notes.filter((note) => note.relatedProjectSlugs.includes(project.slug));
   const hasArchitectureExplorer =
     project.slug === "trust-rl-plus-plus" ||
     project.slug === "astra" ||
@@ -279,6 +281,17 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
             </ul>
           ) : null}
         </section>
+
+        {relatedNotes.length > 0 ? (
+          <nav className="case-section" aria-labelledby="related-notes-heading">
+            <h2 id="related-notes-heading">Engineering notes</h2>
+            <ul className="case-other">
+              {relatedNotes.map((note) => (
+                <li key={note.slug}><Link href={`/notes/${note.slug}`}>{note.title}</Link></li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
 
         <nav className="case-section" aria-labelledby="other-projects-heading">
           <h2 id="other-projects-heading">Other featured projects</h2>

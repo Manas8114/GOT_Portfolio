@@ -288,6 +288,45 @@ const explorerChecks = [
 ];
 for (const [ok, reason] of explorerChecks) if (!ok) fail(explorerFile, 1, reason);
 
+// Notes: required fields, ISO dates, and links to real featured projects.
+const notesFile = join(contentDir, 'notes.ts');
+const notes = checkBlocks('notes.ts', ['slug', 'title', 'cardTitle', 'summary', 'date', 'topics', 'relatedProjectSlugs', 'sections', 'notClaimed']);
+if (notes.length < 3) fail(notesFile, 1, `expected at least 3 notes, found ${notes.length}`);
+const featuredSlugs = new Set(featuredProjects.map((entry) => entry.slug));
+for (const entry of notes) {
+  const dateMatch = entry.block.match(/\bdate:\s*'([^']*)'/);
+  const dateOk =
+    dateMatch &&
+    /^\d{4}-\d{2}-\d{2}$/.test(dateMatch[1]) &&
+    !Number.isNaN(Date.parse(`${dateMatch[1]}T00:00:00Z`));
+  if (!dateOk) fail(entry.file, lineAt(entry.text, entry.index), `note ${entry.slug} must have an ISO date (yyyy-mm-dd)`);
+  const relatedMatch = entry.block.match(/\brelatedProjectSlugs:\s*\[([^\]]*)\]/);
+  const related = relatedMatch ? [...relatedMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
+  if (related.length === 0) fail(entry.file, lineAt(entry.text, entry.index), `note ${entry.slug} must link at least one featured project`);
+  for (const slug of related) {
+    if (!featuredSlugs.has(slug)) fail(entry.file, lineAt(entry.text, entry.index), `note ${entry.slug} references unknown featured project ${slug}`);
+  }
+  if (!/\bnotClaimed:\s*\[[\s\S]*?\]/.test(entry.block)) fail(entry.file, lineAt(entry.text, entry.index), `note ${entry.slug} must list what it does not claim`);
+}
+
+// Outbound proof links: repositories, demos, paper URLs, and DOIs.
+for (const entry of [...publications, ...featuredProjects, ...archiveProjects]) {
+  for (const field of ['repositoryUrl', 'demoUrl', 'url']) {
+    const match = entry.block.match(new RegExp(`\\b${field}\\s*:\\s*'([^']*)'`));
+    if (!match) continue;
+    let ok = false;
+    try {
+      const url = new URL(match[1]);
+      ok = url.protocol === 'https:' && Boolean(url.hostname);
+    } catch {}
+    if (!ok) fail(entry.file, lineAt(entry.text, entry.index), `${entry.slug} ${field} must be an https URL`);
+  }
+  const doiMatch = entry.block.match(/\bdoi:\s*'([^']*)'/);
+  if (doiMatch && !/^(?:https:\/\/\S+|10\.\d{4,9}\/\S+)$/.test(doiMatch[1])) {
+    fail(entry.file, lineAt(entry.text, entry.index), `${entry.slug} doi must be a DOI (10.xxxx/...) or https URL`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`  ${error}`);

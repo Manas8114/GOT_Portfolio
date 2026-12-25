@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { playLabSound } from '@/lib/lab-sound';
 
 export interface RlPlaygroundProps {
@@ -195,6 +195,8 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
   const [shieldEnabled, setShieldEnabled] = useState(false);
   const [showPolicy, setShowPolicy] = useState(true);
   const [manualAnnouncement, setManualAnnouncement] = useState('');
+  const [focusIndex, setFocusIndex] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -291,8 +293,57 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
     }));
   }
 
+  function isCellLocked(row: number, col: number): boolean {
+    return (
+      (row === START.row && col === START.col) ||
+      (row === GOAL.row && col === GOAL.col) ||
+      (row === sim.row && col === sim.col)
+    );
+  }
+
+  // Roving tabindex: one cell is in the tab order; arrow keys move between
+  // open cells; Space or Enter activates the focused cell's button natively.
+  const tabbableIndex = (() => {
+    if (!isCellLocked(Math.floor(focusIndex / COLS), focusIndex % COLS)) return focusIndex;
+    for (let index = 0; index < ROWS * COLS; index += 1) {
+      if (!isCellLocked(Math.floor(index / COLS), index % COLS)) return index;
+    }
+    return 0;
+  })();
+
+  function handleGridKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const deltas: Record<string, { dr: number; dc: number }> = {
+      ArrowUp: { dr: -1, dc: 0 },
+      ArrowDown: { dr: 1, dc: 0 },
+      ArrowLeft: { dr: 0, dc: -1 },
+      ArrowRight: { dr: 0, dc: 1 },
+    };
+    const delta = deltas[event.key];
+    if (!delta) return;
+    const target = event.target as HTMLElement;
+    const cell = target.closest<HTMLElement>('[data-cell-index]');
+    if (!cell) return;
+    const current = Number(cell.dataset.cellIndex);
+    if (Number.isNaN(current)) return;
+    let row = Math.floor(current / COLS);
+    let col = current % COLS;
+    for (let step = 0; step < Math.max(ROWS, COLS); step += 1) {
+      row += delta.dr;
+      col += delta.dc;
+      if (row < 0 || row >= ROWS || col < 0 || col >= COLS) break;
+      if (isCellLocked(row, col)) continue;
+      event.preventDefault();
+      const nextIndex = row * COLS + col;
+      setFocusIndex(nextIndex);
+      gridRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-cell-index="${nextIndex}"]`)
+        ?.focus();
+      return;
+    }
+  }
+
   function toggleObstacle(row: number, col: number) {
-    if ((row === START.row && col === START.col) || (row === GOAL.row && col === GOAL.col) || (row === sim.row && col === sim.col)) {
+    if (isCellLocked(row, col)) {
       return;
     }
     const key = `${row},${col}`;
@@ -363,8 +414,10 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
       <div className='mt-10 grid min-w-0 gap-10 lg:grid-cols-2 lg:gap-14'>
         <div className='min-w-0'>
           <div
+            ref={gridRef}
             role='group'
-            aria-label={`Interactive Q-learning grid, ${ROWS} rows by ${COLS} columns. Click any open cell to toggle an obstacle.`}
+            aria-label={`Interactive Q-learning grid, ${ROWS} rows by ${COLS} columns. Click any open cell, or move between cells with the arrow keys and press Space or Enter, to toggle an obstacle.`}
+            onKeyDown={handleGridKeyDown}
             className='grid max-w-md grid-cols-6 gap-px border border-border bg-border p-px'
           >
             {Array.from({ length: ROWS * COLS }, (_, index) => {
@@ -391,7 +444,10 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
                   key={index}
                   type='button'
                   disabled={locked}
+                  data-cell-index={index}
+                  tabIndex={locked ? -1 : index === tabbableIndex ? 0 : -1}
                   aria-label={`Row ${row + 1}, column ${col + 1}: ${cellLabel}`}
+                  onFocus={() => setFocusIndex(index)}
                   onClick={() => toggleObstacle(row, col)}
                   className={`flex aspect-square items-center justify-center rounded-none font-mono text-sm font-semibold transition-colors focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary disabled:cursor-default ${
                     isAgent
@@ -416,7 +472,8 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
             <li>Each other step costs −1.</li>
           </ul>
           <p className='mt-2 text-sm text-muted'>
-            Tip: click any empty or obstacle cell to repaint the maze live. Current obstacle count: {obstacles.size}.
+            Tip: click any empty or obstacle cell to repaint the maze live, or use the arrow keys to
+            move between cells and Space or Enter to toggle. Current obstacle count: {obstacles.size}.
           </p>
         </div>
 

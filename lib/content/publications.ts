@@ -36,6 +36,7 @@ export const publications: Publication[] = [
     presentation: PresentationType.Oral,
     topics: ['AI-native networks', 'Network slicing', 'Rural broadcasting', 'ATSC 3.0/B2X'],
     methodology: ['Reinforcement learning', 'Intent-driven automation'],
+    doi: '10.1109/wocc69802.2026.11556186',
   },
   {
     slug: 'uncertainty-aware-spatial-ev-adoption-india',

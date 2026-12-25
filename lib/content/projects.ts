@@ -45,6 +45,7 @@ export const featuredProjects: Project[] = [
     technologies: ['PPO', 'MAPPO', 'SHAP', 'Counterfactual explanations', 'Reinforcement learning'],
     evidence: ['Safety shield design', 'Explanation methods', 'Trust score components'],
     metrics: [],
+    repositoryUrl: 'https://github.com/Manas8114/TRUST-RL',
   },
   {
     slug: 'bayesopt-cuda',
@@ -61,6 +62,7 @@ export const featuredProjects: Project[] = [
       { value: '3.26', label: 'Tiled 16x16 RBF covariance kernel speed-up', baseline: 'PyTorch', unit: 'x', conditions: 'Kernel-level' },
       { value: '2.21', label: 'FP16 mixed-precision speed-up', unit: 'x', hardware: 'RTX 5080 / Blackwell' },
     ],
+    repositoryUrl: 'https://github.com/Manas8114/BayesOpt-CUDA',
   },
   {
     slug: 'astra',
@@ -76,6 +78,7 @@ export const featuredProjects: Project[] = [
     metrics: [
       { value: '11.4', label: 'Approximate detect-to-heal time', baseline: '2-3 day manual NOC baseline', unit: 'seconds', conditions: 'Documented end-to-end self-healing sequence' },
     ],
+    repositoryUrl: 'https://github.com/Manas8114/ASTRA',
   },
   {
     slug: 'causalml-prod',
@@ -89,6 +92,7 @@ export const featuredProjects: Project[] = [
     technologies: ['Causal inference', 'DML', 'IPW', 'FastAPI', 'Streamlit', 'Docker', 'Kubernetes', 'GitHub Actions'],
     evidence: ['Documented estimation methods', 'Documented refutation and sensitivity analysis', 'Documented deployment pipeline'],
     metrics: [],
+    repositoryUrl: 'https://github.com/Manas8114/CausalML-Prod',
   },
   {
     slug: 'alpha-evolve-v2',

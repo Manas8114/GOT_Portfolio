@@ -13,6 +13,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { achievements } from '@/lib/content/achievements';
 import { profile } from '@/lib/content/profile';
 import { featuredProjects } from '@/lib/content/projects';
+import { notes } from '@/lib/content/notes';
 import {
   PresentationType,
   PublicationStatus,
@@ -73,6 +74,7 @@ const OPEN_ROUTES = {
   research: '/research',
   publications: '/research',
   projects: '/projects',
+  notes: '/notes',
   achievements: '/achievements',
   contact: '/contact',
 } as const;
@@ -82,6 +84,7 @@ type OpenRoute = keyof typeof OPEN_ROUTES;
 const OPEN_TARGETS = [
   ...Object.keys(OPEN_ROUTES),
   ...featuredProjects.map((project) => project.slug),
+  ...notes.map((note) => note.slug),
   ...publications.map((publication) => publication.slug),
 ];
 
@@ -298,7 +301,7 @@ FP16 mixed precision           █████████████▌       
       announcement: 'Directory listing displayed.',
       output: (
         <p className="font-mono text-xs leading-6 text-foreground">
-          about/  research/  projects/  achievements/  contact/  <span className="text-primary">thesis.txt</span>  Manas_Sharma_CV.pdf
+          about/  research/  projects/  notes/  achievements/  contact/  <span className="text-primary">thesis.txt</span>  Manas_Sharma_CV.pdf
         </p>
       ),
     };
@@ -790,6 +793,7 @@ export function Terminal({
       }
 
       const project = featuredProjects.find((item) => item.slug === target);
+      const note = notes.find((item) => item.slug === target);
       const publication = publications.find((item) => item.slug === target);
       const route =
         target in OPEN_ROUTES ? OPEN_ROUTES[target as OpenRoute] : null;
@@ -797,10 +801,12 @@ export function Terminal({
         route ??
         (project
           ? `/projects/${project.slug}`
-          : publication
-            ? `/research#publication-${publication.slug}`
-            : null);
-      const label = project?.title ?? publication?.title ?? target;
+          : note
+            ? `/notes/${note.slug}`
+            : publication
+              ? `/research#publication-${publication.slug}`
+              : null);
+      const label = project?.title ?? note?.title ?? publication?.title ?? target;
 
       if (!href) {
         addEntry(rawCommand, {

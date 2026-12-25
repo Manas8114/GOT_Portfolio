@@ -51,6 +51,7 @@ const routes = [
   { href: "/about", label: "About" },
   { href: "/research", label: "Research" },
   { href: "/projects", label: "Projects" },
+  { href: "/notes", label: "Notes" },
   { href: "/achievements", label: "Achievements" },
   { href: "/contact", label: "Contact" },
 ] as const;

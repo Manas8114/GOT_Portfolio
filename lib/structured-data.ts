@@ -1,5 +1,6 @@
 import { profile } from '@/lib/content/profile';
 import type { Project } from '@/lib/content/projects';
+import type { Note } from '@/lib/content/notes';
 import { siteDescription, siteName, siteUrl } from '@/lib/site';
 
 const personId = `${siteUrl}/#person`;
@@ -107,6 +108,29 @@ export function projectBreadcrumbStructuredData(
         position: 2,
         name: project.title,
         item: `${siteUrl}/projects/${project.slug}`,
+      },
+    ],
+  };
+}
+
+export function noteBreadcrumbStructuredData(
+  note: Pick<Note, 'slug' | 'title'>,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Notes',
+        item: `${siteUrl}/notes`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: note.title,
+        item: `${siteUrl}/notes/${note.slug}`,
       },
     ],
   };

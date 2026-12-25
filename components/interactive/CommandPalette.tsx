@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { profile } from '@/lib/content/profile';
 import { featuredProjects } from '@/lib/content/projects';
+import { notes } from '@/lib/content/notes';
 import { publications } from '@/lib/content/publications';
 
 export interface CommandPaletteProps {
@@ -35,6 +36,7 @@ const groups: { heading: string; entries: PaletteEntry[] }[] = [
       { id: 'page-about', label: 'About', hint: '/about', keywords: ['bio', 'education', 'ucd', 'background'], href: '/about', kind: 'route' },
       { id: 'page-research', label: 'Research', hint: '/research', keywords: ['publications', 'papers'], href: '/research', kind: 'route' },
       { id: 'page-projects', label: 'Projects', hint: '/projects', keywords: ['case studies', 'work', 'engineering'], href: '/projects', kind: 'route' },
+      { id: 'page-notes', label: 'Notes', hint: '/notes', keywords: ['notes', 'writing', 'engineering notes', 'lab notebook'], href: '/notes', kind: 'route' },
       { id: 'page-achievements', label: 'Achievements', hint: '/achievements', keywords: ['awards', 'competitions', 'hackathons'], href: '/achievements', kind: 'route' },
       { id: 'page-contact', label: 'Contact', hint: '/contact', keywords: ['email', 'reach', 'connect'], href: '/contact', kind: 'route' },
     ],
@@ -48,6 +50,18 @@ const groups: { heading: string; entries: PaletteEntry[] }[] = [
       hint: 'Case study',
       keywords: ['project', project.summary, ...project.technologies],
       href: `/projects/${project.slug}`,
+      kind: 'route' as const,
+    })),
+  },
+  {
+    heading: 'Notes',
+    entries: notes.map((note) => ({
+      id: `note-${note.slug}`,
+      label: note.title,
+      sublabel: note.summary,
+      hint: 'Engineering note',
+      keywords: ['note', 'notes', 'writing', ...note.topics],
+      href: `/notes/${note.slug}`,
       kind: 'route' as const,
     })),
   },

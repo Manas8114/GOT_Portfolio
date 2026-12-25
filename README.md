@@ -5,7 +5,9 @@ Personal research and engineering portfolio of **Manas Sharma**, an MSc Data and
 ## Highlights
 
 - **Research console & interactive terminal** — type `help` for commands such as `simulate astra`, `bench cuda`, `projects`, `publications`, `achievements`, `theme`, `sound`, `fortune`, and `sudo hire manas`.
-- **Safe RL playground** — a tabular Q-learning grid world with paintable obstacles, a safety-shield toggle with intervention counter, learned policy arrows, and a Train 100 burst mode.
+- **Safe RL playground** — a tabular Q-learning grid world with paintable obstacles (mouse or keyboard: arrow keys plus Space/Enter), a safety-shield toggle with intervention counter, learned policy arrows, and a Train 100 burst mode.
+- **Engineering notes** — short `/notes` write-ups that unpack one documented detail per project and end with an explicit "what this note does not claim" list.
+- **Outbound proof links** — featured project repositories and the WOCC publication DOI link straight to their public source.
 - **Architecture explorer** — an interactive node graph of the TRUST-RL++ pipeline with a step-by-step **Run trace** walkthrough.
 - **Lab controls** — Brass / Phosphor / Blueprint accent themes, a live Dublin clock, and opt-in Web Audio micro-sound effects (muted by default, zero audio assets).
 - **Atmosphere** — a global neural-brain background with subtle pointer parallax and a ruled-paper spotlight, both disabled for touch input and `prefers-reduced-motion`.
@@ -54,7 +56,7 @@ npm run start
 
 ```
 app/                    Next.js App Router pages, OG image route, sitemap, robots
-  about/ research/ projects/ projects/[slug]/ achievements/ contact/
+  about/ research/ projects/ projects/[slug]/ notes/ notes/[slug]/ achievements/ contact/
 components/
   home/                 LabAtmosphere, NeuralBrainBackground, ResearchConsole
   interactive/          Terminal, RlPlayground, ArchitectureExplorer, ResearchExplorer,
@@ -62,8 +64,8 @@ components/
   layout/               SiteHeader, SiteFooter, LabControls (theme switcher + DublinClock)
   seo/                  JsonLd
 lib/
-  content/              Typed content data: profile, projects, publications, achievements,
-                        skills, certificates (validated by scripts/validate-content.mjs)
+  content/              Typed content data: profile, projects, publications, notes,
+                        achievements, skills, certificates (validated by scripts/validate-content.mjs)
   lab-theme.ts          Accent theme persistence (Brass / Phosphor / Blueprint)
   lab-sound.ts          Opt-in Web Audio synthesizer (click, key, chime, toggle, shield)
   constellation.ts      Shared graph layout helpers

@@ -241,6 +241,18 @@ export default function Home() {
                         Research details
                         <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                       </Link>
+                      {publication.doi ? (
+                        <a
+                          href={publication.doi.startsWith("http") ? publication.doi : `https://doi.org/${publication.doi}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`DOI ${publication.doi} (opens in a new tab)`}
+                          className={textLinkClass}
+                        >
+                          DOI
+                          <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                        </a>
+                      ) : null}
                       {publication.url ? (
                         <a href={publication.url} target="_blank" rel="noreferrer" className={textLinkClass}>
                           Paper
