@@ -1,117 +1,89 @@
-# Portfolio
+# Portfolio — Manas Sharma
 
-A modern, interactive personal portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features smooth animations, tabbed navigation, and a responsive design to showcase projects, skills, research, and more.
+Personal research and engineering portfolio of **Manas Sharma**, an MSc Data and Computational Science researcher at University College Dublin (UCD). Built as a dark-first, lab-styled interactive site around clearly documented claims: research, projects, achievements, and contact.
 
-## 🚀 Features
+## Highlights
 
-- **Responsive Design**: Optimized for all devices and screen sizes
-- **Interactive Animations**: Powered by Framer Motion for smooth transitions
-- **Tabbed Navigation**: Organized sections for easy browsing
-- **Sound System**: Background audio controls for an immersive experience
-- **Sections Include**:
-  - Hero: Eye-catching introduction
-  - About: Personal background and story
-  - Skills: Technical expertise and tools
-  - Projects: Showcase of completed work
-  - Research: Academic or professional research highlights
-  - Certificates: Achievements and certifications
-  - Contact: Ways to get in touch
+- **Research console & interactive terminal** — type `help` for commands such as `simulate astra`, `bench cuda`, `projects`, `publications`, `achievements`, `theme`, `sound`, `fortune`, and `sudo hire manas`.
+- **Safe RL playground** — a tabular Q-learning grid world with paintable obstacles, a safety-shield toggle with intervention counter, learned policy arrows, and a Train 100 burst mode.
+- **Architecture explorer** — an interactive node graph of the TRUST-RL++ pipeline with a step-by-step **Run trace** walkthrough.
+- **Lab controls** — Brass / Phosphor / Blueprint accent themes, a live Dublin clock, and opt-in Web Audio micro-sound effects (muted by default, zero audio assets).
+- **Atmosphere** — a global neural-brain background with subtle pointer parallax and a ruled-paper spotlight, both disabled for touch input and `prefers-reduced-motion`.
+- **Content integrity** — every claim lives in `lib/content/*.ts` and is checked by `npm run validate:content` (banned stale facts, placeholders, unresolved links, duplicate slugs).
 
-## 🛠️ Tech Stack
+## Stack
 
-- **Framework**: Next.js 16
+- **Framework**: Next.js 16 (App Router) with React 19
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **Animations**: Framer Motion
-- **Utilities**: clsx for conditional styling
-- **Linting**: ESLint
+- **Styling**: Tailwind CSS v4 with CSS custom-property theme tokens
+- **UI**: `@xyflow/react` (architecture graph), `lucide-react` icons, `cmdk` + Radix Dialog (command palette), Recharts
+- **Content**: typed TypeScript data modules in `lib/content/` + `scripts/validate-content.mjs`
 
-## 📦 Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Manas8114/portfolio.git
-   cd portfolio
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   ```
-
-3. Run the development server:
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   # or
-   pnpm dev
-   ```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 🏗️ Build for Production
+## Getting started
 
 ```bash
-npm run build
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Validate content, then build for production |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm run validate:content` | Validate all content modules and slugs |
+
+### Production build
+
+`npm run build` requires the site URL. Either set the environment variable or allow localhost during a local build:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://your-domain.example npm run build
+# or, for a local check only:
+ALLOW_LOCAL_SITE_URL=1 npm run build
 npm run start
 ```
 
-## 📁 Project Structure
+## Project structure
 
 ```
-portfolio/
-├── app/                    # Next.js app directory
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout
-│   ├── page.tsx           # Home page
-│   └── (tabs)/            # Tabbed sections
-├── components/            # Reusable components
-│   ├── animations/        # Animation utilities
-│   ├── layout/            # Layout components (Header, Footer)
-│   ├── sections/          # Main content sections
-│   ├── SoundSystem.tsx    # Audio controls
-│   └── TabNav.tsx         # Tab navigation
-├── lib/                   # Utility libraries
-│   └── data.ts            # Static data
-└── public/                # Static assets
-    └── images/            # Portfolio images
+app/                    Next.js App Router pages, OG image route, sitemap, robots
+  about/ research/ projects/ projects/[slug]/ achievements/ contact/
+components/
+  home/                 LabAtmosphere, NeuralBrainBackground, ResearchConsole
+  interactive/          Terminal, RlPlayground, ArchitectureExplorer, ResearchExplorer,
+                        CudaBenchmarkExplorer, constellations, command palette, case-study graph
+  layout/               SiteHeader, SiteFooter, LabControls (theme switcher + DublinClock)
+  seo/                  JsonLd
+lib/
+  content/              Typed content data: profile, projects, publications, achievements,
+                        skills, certificates (validated by scripts/validate-content.mjs)
+  lab-theme.ts          Accent theme persistence (Brass / Phosphor / Blueprint)
+  lab-sound.ts          Opt-in Web Audio synthesizer (click, key, chime, toggle, shield)
+  constellation.ts      Shared graph layout helpers
+  site.ts, structured-data.ts
+public/                 Manas_Sharma_CV.pdf
+scripts/                validate-content.mjs, cv-source.md
 ```
 
-## 🎨 Customization
+## Editing content
 
-- **Content**: Update `lib/data.ts` with your personal information, projects, and skills
-- **Styling**: Modify Tailwind classes in components or update `app/globals.css`
-- **Images**: Replace images in `public/images/` with your own assets
-- **Sections**: Add or modify sections in `components/sections/`
+All site content is data, not markup. Update the relevant file under `lib/content/`, then run:
 
-## 🚀 Deployment
-
-This project can be easily deployed to platforms like Vercel, Netlify, or any Node.js hosting service.
-
-### Vercel (Recommended)
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Deploy automatically
-
-### Manual Build
 ```bash
-npm run build
-npm run start
+npm run validate:content
 ```
 
-## 📄 License
+The validator checks required fields, duplicate slugs, unresolved related links, stale facts, and placeholder text before the build is allowed to proceed.
 
-This project is open source and available under the [MIT License](LICENSE).
+## Notes
 
-## 🤝 Contributing
-
-Feel free to fork this repository and make your own portfolio! If you find any issues or have suggestions, please open an issue or submit a pull request.
-
----
-
-Built with ❤️ using Next.js
+- Sound effects are off by default and toggled from the footer or the terminal (`sound on|off`).
+- Theme preference and sound preference are stored in `localStorage`.
+- Motion respects `prefers-reduced-motion`; parallax and spotlight follow the pointer only on fine-pointer devices.

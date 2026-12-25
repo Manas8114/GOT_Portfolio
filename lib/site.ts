@@ -70,10 +70,31 @@ export const socialImage = {
   type: "image/png",
 };
 
+export interface SocialImageOptions {
+  title: string;
+  subtitle?: string;
+  kicker?: string;
+}
+
+/** Social card for a specific page, rendered on demand by app/og/route.tsx. */
+export function socialImageFor({ title, subtitle, kicker }: SocialImageOptions) {
+  const params = new URLSearchParams({ title });
+  if (subtitle) params.set("subtitle", subtitle);
+  if (kicker) params.set("kicker", kicker);
+  return {
+    url: new URL(`/og?${params.toString()}`, `${siteUrl}/`).toString(),
+    width: 1200,
+    height: 630,
+    alt: `${title} — ${siteName}`,
+    type: "image/png",
+  };
+}
+
 export interface RouteMetadataOptions {
   title: string;
   description: string;
   path: string;
+  keywords?: string[];
 }
 
 /** Metadata for a route, with canonical and Open Graph URLs resolved against siteUrl. */
@@ -81,6 +102,7 @@ export function routeMetadata({
   title,
   description,
   path,
+  keywords,
 }: RouteMetadataOptions): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonical = new URL(normalizedPath, `${siteUrl}/`).toString();
@@ -89,7 +111,8 @@ export function routeMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    keywords,
+    alternates: { canonical, languages: { 'en-IE': canonical } },
     openGraph: {
       type: "website",
       locale: "en_IE",

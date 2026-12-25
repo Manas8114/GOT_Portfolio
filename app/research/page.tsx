@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { ResearchExplorer } from "@/components/interactive/ResearchExplorer";
 import { profile } from "@/lib/content/profile";
 import { featuredProjects } from "@/lib/content/projects";
@@ -7,21 +7,18 @@ import { publications } from "@/lib/content/publications";
 import { routeMetadata } from "@/lib/site";
 
 export const metadata = routeMetadata({
-  title: "Research",
+  title: "Research Publications — Reinforcement Learning, Bayesian ML & XAI",
   description:
     "Research publications by Manas Sharma, including 2026 work accepted for oral presentation at WOCC, presented at ICETEA, and oral work at the 7th ICICV with IEEE copyright pending, plus research interests in reinforcement learning, explainable AI, and intelligent systems.",
   path: "/research",
+  keywords: [
+    "Manas Sharma publications",
+    "WOCC 2026",
+    "ICETEA 2026",
+    "ICICV 2026",
+    ...new Set(publications.flatMap((publication) => [...publication.topics, ...publication.methodology])),
+  ],
 });
-
-const headingFont: CSSProperties = {
-  fontFamily: "var(--font-space-grotesk), system-ui, sans-serif",
-};
-const bodyFont: CSSProperties = {
-  fontFamily: "var(--font-inter), system-ui, sans-serif",
-};
-const monoFont: CSSProperties = {
-  fontFamily: "var(--font-jetbrains-mono), ui-monospace, monospace",
-};
 
 const relatedProjectSlugs: Record<string, string[]> = {
   "Reinforcement Learning": ["trust-rl-plus-plus"],
@@ -31,99 +28,99 @@ const relatedProjectSlugs: Record<string, string[]> = {
   "AI-Native Communication Systems": ["astra"],
 };
 
+const shellClass = "mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12";
+const eyebrowClass =
+  "flex items-center gap-3 text-sm font-semibold text-primary before:h-px before:w-10 before:bg-primary before:content-['']";
 const linkClassName =
-  "font-medium text-[#55D6E8] underline decoration-[#55D6E8]/40 underline-offset-4 transition-colors hover:text-[#A78BFA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55D6E8] motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline decoration-primary/50 underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none";
 
 export default function ResearchPage() {
   return (
-    <main
-      aria-labelledby="research-heading"
-      className="bg-[#08090D] text-[#F2F4FF]"
-      style={bodyFont}
-    >
-      <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-        <header className="max-w-3xl">
-          <p
-            className="text-xs font-semibold tracking-[0.24em] text-[#55D6E8] uppercase"
-            style={monoFont}
-          >
-            Publications and interests
-          </p>
-          <h1
-            id="research-heading"
-            className="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl lg:text-6xl"
-            style={headingFont}
-          >
-            Research
-          </h1>
-          <p className="mt-5 text-base leading-7 text-[#B8BED6] sm:text-lg sm:leading-8">
-            {profile.positioning} Explore {publications.length} publications
-            from 2026 by year, topic, venue, and methodology.
-          </p>
-        </header>
-
-        <section aria-labelledby="publications-heading" className="mt-14 sm:mt-20">
-          <h2
-            id="publications-heading"
-            className="text-2xl font-semibold sm:text-3xl"
-            style={headingFont}
-          >
-            Publications
-          </h2>
-          <div className="mt-8">
-            <ResearchExplorer publications={publications} />
-          </div>
-        </section>
-
-        <section aria-labelledby="research-interests-heading" className="mt-16 sm:mt-24">
-          <div className="max-w-3xl">
-            <h2
-              id="research-interests-heading"
-              className="text-2xl font-semibold sm:text-3xl"
-              style={headingFont}
+    <main aria-labelledby="research-heading" className="text-foreground">
+      <div className={`${shellClass} pb-24 pt-16 sm:pt-20 lg:pb-32 lg:pt-24`}>
+        <header className="grid gap-12 border-b border-border pb-14 lg:grid-cols-12 lg:items-end lg:pb-20">
+          <div className="lg:col-span-8">
+            <p className={eyebrowClass}>Publications and interests</p>
+            <h1
+              id="research-heading"
+              className="mt-6 max-w-4xl text-5xl font-medium leading-[0.98] tracking-[-0.04em] sm:text-7xl lg:text-8xl"
             >
-              Research interests
-            </h2>
-            <p className="mt-4 leading-7 text-[#B8BED6]">
-              Current interests connect the publications above with deployed
-              project work in safe learning systems, explainability, and
-              intelligent communications.
+              Research, with its status left visible.
+            </h1>
+          </div>
+          <div className="lg:col-span-4">
+            <p className="text-lg leading-8 text-muted">{profile.positioning}</p>
+            <p className="mt-5 border-t border-border pt-5 leading-7 text-muted">
+              {publications.length} publications from 2026, searchable by year, topic, venue, and
+              methodology. Accepted, presented, and copyright-pending work are not blurred together.
             </p>
           </div>
+        </header>
 
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {profile.researchInterests.map((interest) => {
-              const relatedProjects = (relatedProjectSlugs[interest] ?? []).flatMap(
-                (slug) => {
+        <section aria-labelledby="publications-heading" className="pt-16 lg:pt-24">
+          <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className={eyebrowClass}>Public record</p>
+              <h2
+                id="publications-heading"
+                className="mt-4 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl"
+              >
+                Publications
+              </h2>
+            </div>
+            <p className="max-w-xl leading-7 text-muted">
+              Venue, presentation, topics, and methodology are shown exactly as documented. Missing
+              abstracts and paper links stay missing.
+            </p>
+          </div>
+          <ResearchExplorer publications={publications} />
+        </section>
+
+        <section aria-labelledby="research-interests-heading" className="mt-20 border-t border-border pt-16 lg:mt-28 lg:pt-20">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className={eyebrowClass}>Direction</p>
+              <h2
+                id="research-interests-heading"
+                className="mt-4 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-5xl"
+              >
+                Research interests
+              </h2>
+              <p className="mt-5 max-w-md leading-7 text-muted">
+                Current interests connect the publications above with deployed project work in safe
+                learning systems, explainability, and intelligent communications.
+              </p>
+            </div>
+
+            <ul className="border-t border-border lg:col-span-8">
+              {profile.researchInterests.map((interest) => {
+                const relatedProjects = (relatedProjectSlugs[interest] ?? []).flatMap((slug) => {
                   const project = featuredProjects.find((item) => item.slug === slug);
                   return project ? [project] : [];
-                },
-              );
-              return (
-                <li
-                  key={interest}
-                  className="rounded-2xl border border-white/10 bg-[#10121A] p-5"
-                >
-                  <h3 className="text-base font-semibold" style={headingFont}>
-                    {interest}
-                  </h3>
-                  {relatedProjects.length > 0 ? (
-                    <p className="mt-3 text-sm leading-6 text-[#B8BED6]">
-                      Related project{relatedProjects.length > 1 ? "s" : ""}:{" "}
-                      {relatedProjects.map((project, index) => (
-                        <span key={project.slug}>
-                          {index > 0 ? ", " : null}
-                          <Link href={`/projects/${project.slug}`} className={linkClassName}>
-                            {project.title}
-                          </Link>
-                        </span>
-                      ))}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                });
+
+                return (
+                  <li key={interest} className="evidence-row border-b border-border py-7">
+                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-8">
+                      <h3 className="font-heading text-2xl font-medium leading-8 tracking-[-0.025em] sm:text-3xl">
+                        {interest}
+                      </h3>
+                      {relatedProjects.length > 0 ? (
+                        <div className="flex flex-wrap gap-x-5 gap-y-1 sm:justify-end">
+                          {relatedProjects.map((project) => (
+                            <Link key={project.slug} href={`/projects/${project.slug}`} className={linkClassName}>
+                              {project.title}
+                              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </section>
       </div>
     </main>

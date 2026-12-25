@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { featuredProjects } from "@/lib/content/projects";
-import { socialImage } from "@/lib/site";
+import { socialImageFor } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { projectBreadcrumbStructuredData } from "@/lib/structured-data";
 import { ProjectCaseStudyInteractive } from "@/components/interactive/ProjectCaseStudyInteractive";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
@@ -17,70 +19,87 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const { slug } = await params;
   const project = featuredProjects.find((item) => item.slug === slug);
   if (!project) return { title: "Project not found" };
+  const image = socialImageFor({
+    title: project.title,
+    subtitle: project.summary,
+    kicker: "Project case study",
+  });
   return {
     title: project.title,
     description: project.summary,
+    keywords: [project.title, "Manas Sharma", ...project.technologies],
     alternates: { canonical: `/projects/${project.slug}` },
     openGraph: {
       title: `${project.title} | Manas Sharma`,
       description: project.summary,
       url: `/projects/${project.slug}`,
       type: "article",
-      images: [socialImage],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: `${project.title} | Manas Sharma`,
       description: project.summary,
-      images: [socialImage],
+      images: [image],
     },
   };
 }
 
 const styles = `
-.case-page{background:#08090D;color:#EEF0FF;min-height:100vh;padding:clamp(2.5rem,7vw,6rem) clamp(1rem,5vw,4rem) 5rem;font-family:var(--font-inter,Inter,system-ui,sans-serif)}
-.case-inner{max-width:1120px;margin:0 auto}
-.case-breadcrumb{font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-size:.82rem;margin-bottom:2.5rem}
+.case-page{background:transparent;color:var(--foreground);min-height:100vh;padding:clamp(3rem,7vw,6rem) clamp(1.25rem,5vw,3rem) 6rem;font-family:var(--font-body,"IBM Plex Sans",system-ui,sans-serif)}
+.case-inner{max-width:1408px;margin:0 auto}
+.case-breadcrumb{font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:.82rem;margin-bottom:3.5rem}
 .case-breadcrumb ol{display:flex;flex-wrap:wrap;gap:.55rem;list-style:none;margin:0;padding:0}
-.case-breadcrumb li+li:before{color:#A78BFA;content:"/";margin-right:.55rem}
-.case-page a{color:#55D6E8}
-.case-page a:focus-visible,.case-page button:focus-visible{outline:3px solid #55D6E8;outline-offset:3px}
-.case-eyebrow{color:#55D6E8;font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase}
-.case-page h1,.case-page h2{font-family:var(--font-space-grotesk,"Space Grotesk",Inter,system-ui,sans-serif);line-height:1.08}
-.case-page h1{font-size:clamp(2.6rem,7vw,5.4rem);margin:.35rem 0 1rem;overflow-wrap:anywhere}
-.case-lede{color:#B8BCD1;font-size:clamp(1.08rem,2vw,1.3rem);line-height:1.7;max-width:48rem}
-.case-section{border-top:1px solid rgba(108,140,255,.3);margin-top:clamp(2.75rem,6vw,4.5rem);padding-top:2rem}
-.case-section h2{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 1rem}
-.case-section p,.case-list{color:#B8BCD1;line-height:1.75}
-.case-interactive{margin-top:1.5rem;min-width:0}
-.case-two-column{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
-.case-panel{background:#10121A;border:1px solid rgba(108,140,255,.3);border-radius:1.25rem;padding:1.4rem}
-.case-panel h2{font-size:1.55rem}
+.case-breadcrumb li+li:before{color:var(--primary);content:"/";margin-right:.55rem}
+.case-page a{color:var(--primary)}
+.case-page a:focus-visible,.case-page button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.case-eyebrow{align-items:center;color:var(--primary);display:flex;font-size:.9rem;font-weight:600;gap:.75rem}
+.case-eyebrow:before{background:var(--primary);content:"";height:1px;width:2.5rem}
+.case-page h1,.case-page h2{font-family:var(--font-display,Fraunces,"IBM Plex Sans",system-ui,sans-serif);letter-spacing:-.04em;line-height:1.02}
+.case-page h1{font-weight:500;font-size:clamp(3.25rem,8vw,7rem);margin:1.5rem 0 1.75rem;max-width:16ch;overflow-wrap:anywhere}
+.case-lede{color:var(--muted);font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.65;max-width:52rem}
+.case-section{border-top:1px solid var(--border);margin-top:clamp(4rem,8vw,7rem);padding-top:2.5rem}
+.case-section h2{font-weight:500;font-size:clamp(2.25rem,5vw,4rem);margin:0 0 1.5rem}
+.case-section p,.case-list{color:var(--muted);line-height:1.75}
+.case-section p{max-width:48rem}
+.case-note{border-left:2px solid var(--border);color:var(--muted);font-size:.92rem;line-height:1.7;margin-top:1.75rem;max-width:48rem;padding:.35rem 0 .35rem 1rem}
+.case-interactive{margin-top:2rem;min-width:0}
+.case-two-column{display:grid;gap:clamp(2rem,5vw,5rem);grid-template-columns:repeat(2,minmax(0,1fr))}
+.case-panel{border-top:2px solid var(--primary);padding-top:1.5rem}
+.case-panel h2{font-size:2rem}
 .case-panel p{margin:0}
-.case-architecture{display:grid;gap:.8rem;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.case-architecture li{align-items:start;background:#10121A;border:1px solid rgba(167,139,250,.35);border-radius:1rem;color:#EEF0FF;display:flex;gap:1rem;line-height:1.55;padding:1rem}
-.case-step{color:#55D6E8;font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-size:.8rem;padding-top:.15rem}
-.case-list{margin:0;padding-left:1.25rem}
-.case-list li+li{margin-top:.55rem}
-.case-table-wrap{border-radius:.5rem;margin-top:1.5rem;overflow-x:auto}
-.case-table-wrap:focus-visible{outline:3px solid #55D6E8;outline-offset:3px}
+.case-architecture{display:grid;gap:2rem 1.5rem;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));list-style:none;margin:2rem 0 0;padding:0}
+.case-architecture li{border-top:2px solid var(--border);color:var(--foreground);display:block;line-height:1.55;padding-top:1rem}
+.case-architecture li:last-child{border-top-color:var(--primary)}
+.case-architecture li:last-child span:last-child{color:var(--primary);font-weight:600}
+.case-step{color:var(--primary);display:block;font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:.8rem;margin-bottom:.75rem}
+.case-list{list-style:none;margin:0;padding:0}
+.case-list li{border-bottom:1px solid var(--border);max-width:72rem;padding:1rem 0 1rem 2rem;position:relative}
+.case-list li:before{background:var(--primary);content:"";height:.45rem;left:0;position:absolute;top:1.55rem;width:.45rem}
+.case-table-wrap{border-radius:0;margin-top:2.5rem;overflow-x:auto}
+.case-table-wrap:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 .case-table{border-collapse:collapse;min-width:780px;width:100%}
-.case-table caption{color:#EEF0FF;font-family:var(--font-space-grotesk,"Space Grotesk",Inter,system-ui,sans-serif);font-size:1.15rem;font-weight:700;padding-bottom:.8rem;text-align:left}
-.case-table th,.case-table td{border-bottom:1px solid rgba(108,140,255,.25);line-height:1.55;padding:.85rem;text-align:left;vertical-align:top}
-.case-table th{color:#55D6E8;font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
-.case-table td{color:#B8BCD1}
-.case-table td:first-child{color:#EEF0FF}
-.case-value{color:#55D6E8;font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-weight:700}
-.case-tech{display:flex;flex-wrap:wrap;gap:.55rem;list-style:none;margin:0;padding:0}
-.case-tech li{border:1px solid rgba(167,139,250,.5);border-radius:999px;color:#D8D2FF;font-family:var(--font-jetbrains-mono,"JetBrains Mono",ui-monospace,monospace);font-size:.78rem;padding:.42rem .7rem}
-.case-links{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;margin:1.4rem 0 0;padding:0}
-.case-links a{border:1px solid #6C8CFF;border-radius:999px;display:inline-block;padding:.65rem 1rem;text-decoration:none;transition:background-color .2s ease,color .2s ease}
-.case-links a:hover{background:#6C8CFF;color:#08090D}
-.case-other{display:grid;gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.case-other a{background:#10121A;border:1px solid rgba(108,140,255,.3);border-radius:1rem;color:#EEF0FF;display:block;height:100%;padding:1rem;text-decoration:none;transition:border-color .2s ease,transform .2s ease}
-.case-other a:hover{border-color:#55D6E8;transform:translateY(-2px)}
-@media(max-width:820px){.case-two-column,.case-architecture{grid-template-columns:1fr}.case-other{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.case-other{grid-template-columns:1fr}}
+.case-table caption{color:var(--foreground);font-family:var(--font-display,Fraunces,"IBM Plex Sans",system-ui,sans-serif);font-size:1.4rem;font-weight:500;padding-bottom:1rem;text-align:left}
+.case-table th,.case-table td{border-bottom:1px solid var(--border);line-height:1.55;padding:1rem .85rem;text-align:left;vertical-align:top}
+.case-table th{border-top:2px solid var(--primary);color:var(--muted);font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:.75rem;letter-spacing:0;text-transform:none}
+.case-table td{color:var(--muted)}
+.case-table td:first-child{color:var(--foreground)}
+.case-table tbody tr{transition:background-color .18s ease}
+.case-table tbody tr:hover{background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.case-value{color:var(--primary);font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:1.15rem;font-weight:600}
+@media(max-width:640px){.case-table-wrap{overflow-x:visible}.case-table{display:block;min-width:0}.case-table caption{display:block;font-size:1.25rem}.case-table thead{clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;overflow:hidden;position:absolute;white-space:nowrap;width:1px}.case-table tbody{display:block}.case-table tbody tr{border-bottom:1px solid var(--border);column-gap:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:1rem 0}.case-table td{border-bottom:0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;padding:.15rem 0}.case-table td:first-child{font-weight:600}.case-table td:nth-child(2){text-align:right}.case-table td:nth-child(n+3){display:flex;gap:.75rem;grid-column:1/-1}.case-table td:nth-child(n+3):before{color:var(--muted);flex:0 0 6.5rem;font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:.72rem;padding-top:.2rem}.case-table td:nth-child(3):before{content:"Baseline"}.case-table td:nth-child(4):before{content:"Unit"}.case-table td:nth-child(5):before{content:"Hardware"}.case-table td:nth-child(6):before{content:"Conditions"}.case-value{font-size:1.05rem}}
+.case-tech{display:flex;flex-wrap:wrap;gap:.75rem 1rem;list-style:none;margin:1.5rem 0 0;padding:0}
+.case-tech li{color:var(--muted);font-family:var(--font-code,"IBM Plex Mono",ui-monospace,monospace);font-size:.9rem}
+.case-tech li+li:before{color:var(--primary);content:"/";margin-right:.75rem}
+.case-links{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;margin:2rem 0 0;padding:0}
+.case-links a{align-items:center;border:1px solid var(--primary);border-radius:0;display:inline-flex;min-height:2.75rem;padding:.65rem 1rem;text-decoration:none;transition:background-color .2s ease,color .2s ease}
+.case-links a:hover{background:var(--primary);color:var(--background)}
+.case-other{display:grid;gap:2rem;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.case-other a{border-top:1px solid var(--border);color:var(--foreground);display:block;font-family:var(--font-display,Fraunces,"IBM Plex Sans",system-ui,sans-serif);font-size:1.35rem;font-weight:500;height:100%;line-height:1.25;padding:1.25rem 0;text-decoration:none;transition:border-color .2s ease,color .2s ease}
+.case-other a:after{color:var(--primary);content:" →"}
+.case-other a:hover{border-color:var(--primary);color:var(--primary)}
+@media(max-width:820px){.case-two-column{grid-template-columns:1fr}.case-architecture{grid-template-columns:repeat(2,minmax(0,1fr))}.case-other{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.case-architecture,.case-other{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.case-page *{scroll-behavior:auto!important;transition:none!important}.case-other a:hover{transform:none}}
 `;
 
@@ -95,10 +114,14 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
     project.slug === "causalml-prod";
   const hasCudaBenchmarkExplorer = project.slug === "bayesopt-cuda";
   const hasRlPlayground = project.slug === "trust-rl-plus-plus";
+  const hasHealingTimeline = project.slug === "astra";
+  const hasMetrics = project.metrics.length > 0;
+  const separateMeasurements = project.metrics.length > 1;
 
   return (
     <main className="case-page">
       <style>{styles}</style>
+      <JsonLd data={projectBreadcrumbStructuredData(project)} />
       <article className="case-inner">
         <nav className="case-breadcrumb" aria-label="Breadcrumb">
           <ol>
@@ -183,7 +206,27 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
               </table>
             </div>
           ) : null}
+          <p className="case-note">
+            {hasMetrics
+              ? `Each measurement above is shown with its own baseline, unit, hardware, and conditions where they were documented. “Not documented” means that context was not recorded with the claim; it is left visible rather than inferred.${separateMeasurements ? " Separate measurements are listed side by side and are not presented as a head-to-head comparison." : ""}`
+              : "No numeric benchmark is documented for this project. The results above are qualitative statements only, and no performance numbers are implied."}
+          </p>
         </section>
+
+        {hasHealingTimeline ? (
+          <section className="case-section" aria-labelledby="healing-timeline-heading">
+            <h2 id="healing-timeline-heading">Self-healing timeline</h2>
+            <p>
+              Play through the four documented stages in order, and compare the documented
+              end-to-end detect-to-heal time (approximately 11.4 seconds) with the documented
+              manual NOC baseline of 2–3 days. Intermediate stage durations are not documented,
+              so none are shown.
+            </p>
+            <div className="case-interactive">
+              <ProjectCaseStudyInteractive slug={project.slug} variant="healing-timeline" />
+            </div>
+          </section>
+        ) : null}
 
         {hasRlPlayground ? (
           <section className="case-section" aria-labelledby="rl-playground-heading">

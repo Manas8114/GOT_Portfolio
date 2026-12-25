@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Download, Menu, Search, X } from "lucide-react";
+import { TerminalLauncher } from "../interactive/TerminalLauncher";
 
 // Creating the lazy component does not load it; the import runs only when it
 // is first rendered, which happens on first open intent below, so cmdk, Radix
@@ -55,7 +56,7 @@ const routes = [
 ] as const;
 
 const cvLinkClass =
-  "min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-background transition-colors hover:bg-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "min-h-11 items-center justify-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-background transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
 
 export default function SiteHeader() {
   const pathname = usePathname() ?? "/";
@@ -121,21 +122,21 @@ export default function SiteHeader() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   const linkClass = (href: string) =>
-    `rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
+    `inline-flex min-h-11 items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none ${
       isActive(href)
         ? "text-foreground underline decoration-primary decoration-2 underline-offset-8"
         : "text-muted hover:text-foreground"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:gap-4 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
+      <div className="mx-auto flex h-16 w-full max-w-[88rem] items-center justify-between gap-3 px-5 sm:px-8 lg:gap-4 lg:px-12">
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="rounded-sm font-heading text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background xl:text-lg"
+          className="inline-flex min-h-11 items-center font-heading text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background xl:text-lg"
         >
-          Manas Sharma<span aria-hidden="true" className="text-cyan">.</span>
+          Manas Sharma<span aria-hidden="true" className="text-primary">.</span>
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-4 text-sm lg:flex xl:gap-6">
@@ -152,6 +153,8 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <TerminalLauncher />
+
           <button
             ref={paletteTriggerRef}
             type="button"
@@ -160,7 +163,7 @@ export default function SiteHeader() {
             aria-expanded={paletteOpen}
             aria-keyshortcuts="Control+K Meta+K"
             onClick={togglePalette}
-            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border px-2.5 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-3"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 border border-border px-2.5 text-sm font-medium text-muted transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:px-3"
           >
             <Search aria-hidden="true" size={16} />
             <span aria-hidden="true" className="hidden xl:inline">
@@ -168,7 +171,7 @@ export default function SiteHeader() {
             </span>
             <kbd
               aria-hidden="true"
-              className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted lg:inline-block"
+              className="hidden rounded-none border border-primary/50 px-2 py-1 font-mono text-[10px] font-semibold text-primary lg:inline-block"
             >
               ⌘K
             </kbd>
@@ -189,7 +192,7 @@ export default function SiteHeader() {
             aria-expanded={mobileOpen}
             aria-controls="site-mobile-nav"
             onClick={() => setMobileOpen((value) => !value)}
-            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4 lg:hidden"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 border border-border px-3 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:px-4 lg:hidden"
           >
             {mobileOpen ? <X aria-hidden="true" size={16} /> : <Menu aria-hidden="true" size={16} />}
             {mobileOpen ? "Close" : "Menu"}
@@ -198,14 +201,14 @@ export default function SiteHeader() {
       </div>
 
       <div id="site-mobile-nav" hidden={!mobileOpen} className="border-t border-border lg:hidden">
-        <nav aria-label="Mobile" className="mx-auto flex w-full max-w-6xl flex-col px-4 py-3 sm:px-6">
+        <nav aria-label="Mobile" className="mx-auto flex w-full max-w-[88rem] flex-col px-5 py-3 sm:px-8 lg:px-12">
           {routes.map((route) => (
             <Link
               key={route.href}
               href={route.href}
               aria-current={isActive(route.href) ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
-              className={`py-3 text-base ${linkClass(route.href)}`}
+              className={`border-b border-border/60 py-2 text-base ${linkClass(route.href)}`}
             >
               {route.label}
             </Link>

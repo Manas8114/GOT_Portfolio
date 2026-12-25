@@ -81,3 +81,8 @@ graphify-out/converted/
 # private denylist (contains private values; never commit)
 .private-denylist.txt
 
+# local tooling and personal notes
+.claude/
+.obsidian/
+graphify-out/
+

@@ -12,7 +12,7 @@ const Terminal = dynamic(
     loading: () => (
       <div
         role="status"
-        className="flex min-h-[24rem] items-center justify-center rounded-2xl border border-border bg-surface p-6 text-sm text-muted"
+        className="flex min-h-[24rem] items-center justify-center border border-border border-t-2 border-t-primary bg-background p-6 font-mono text-sm text-muted"
       >
         Loading interactive terminal…
       </div>

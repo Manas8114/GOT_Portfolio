@@ -185,7 +185,10 @@ for (const entry of archiveProjects) {
 }
 
 const achievements = checkBlocks('achievements.ts', ['slug', 'title', 'kind', 'placement', 'description']);
-if (achievements.length !== 5) fail(join(contentDir, 'achievements.ts'), 1, `expected 5 achievements, found ${achievements.length}`);
+if (achievements.length !== 6) fail(join(contentDir, 'achievements.ts'), 1, `expected 6 achievements, found ${achievements.length}`);
+if (!achievements.some((entry) => /title:\s*'UCD Hackathon'/.test(entry.block) && /\bplacement:\s*'First Place'/.test(entry.block))) {
+  fail(join(contentDir, 'achievements.ts'), 1, 'UCD Hackathon First Place achievement missing');
+}
 if (!achievements.some((entry) => /title:\s*'ITU Build-a-thon 5\.0'/.test(entry.block) && /\bplacement:\s*'First Place'/.test(entry.block))) {
   fail(join(contentDir, 'achievements.ts'), 1, 'ITU Build-a-thon 5.0 First Place achievement missing');
 }

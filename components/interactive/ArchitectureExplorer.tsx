@@ -23,6 +23,7 @@ import {
 import "@xyflow/react/dist/style.css";
 
 import { featuredProjects } from "@/lib/content/projects";
+import { playLabSound } from "@/lib/lab-sound";
 
 /**
  * Graph provenance: lib/content/projects.ts has architecture string arrays,
@@ -45,7 +46,7 @@ export interface ArchitectureExplorerProps {
   slug: string;
 }
 
-type NodeTone = "primary" | "secondary" | "cyan";
+type NodeTone = "primary" | "muted" | "ivory";
 type RelationKind = "sequence" | "support";
 
 interface GraphNodeSpec {
@@ -91,7 +92,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "First tier of the documented three-tier safety shield.",
         x: 0,
         y: 122,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "lyapunov",
@@ -99,7 +100,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Second tier of the documented three-tier safety shield.",
         x: 0,
         y: 244,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "human-in-the-loop",
@@ -107,7 +108,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Third tier of the documented three-tier safety shield.",
         x: 0,
         y: 366,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "explanation-trust",
@@ -116,7 +117,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
           "SHAP, counterfactual, and tree explanations with a five-component trust score.",
         x: 0,
         y: 488,
-        tone: "secondary",
+        tone: "muted",
       },
     ],
     edges: [
@@ -170,7 +171,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Detects and classifies RAN faults.",
         x: 0,
         y: 122,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "digital-twin",
@@ -178,7 +179,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Simulates the response before healing.",
         x: 0,
         y: 244,
-        tone: "secondary",
+        tone: "muted",
       },
       {
         id: "e2-healing",
@@ -186,7 +187,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Healing is carried out through the E2 interface.",
         x: 0,
         y: 366,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "pipeline",
@@ -194,7 +195,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Kubernetes-deployed CI/CD pipeline.",
         x: 336,
         y: 0,
-        tone: "secondary",
+        tone: "muted",
       },
     ],
     edges: [
@@ -247,7 +248,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Documented estimation methods for causal effects.",
         x: 0,
         y: 122,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "refutation",
@@ -255,7 +256,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Refutation checks for causal estimates.",
         x: 0,
         y: 244,
-        tone: "secondary",
+        tone: "muted",
       },
       {
         id: "sensitivity",
@@ -263,7 +264,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Sensitivity analysis for production decisions.",
         x: 0,
         y: 366,
-        tone: "cyan",
+        tone: "ivory",
       },
       {
         id: "fastapi",
@@ -271,7 +272,7 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
         detail: "Service layer documented for the production platform.",
         x: 336,
         y: 0,
-        tone: "secondary",
+        tone: "muted",
       },
       {
         id: "streamlit",
@@ -324,8 +325,8 @@ const GRAPHS: Record<SupportedArchitectureSlug, ArchitectureGraph> = {
 
 const TONE_COLORS: Record<NodeTone, string> = {
   primary: "var(--primary)",
-  secondary: "var(--secondary)",
-  cyan: "var(--cyan)",
+  muted: "var(--muted)",
+  ivory: "var(--foreground)",
 };
 
 type ArchitectureNodeData = {
@@ -367,6 +368,45 @@ function ExplorerCanvas({
   // from a possibly intermediate animated viewport, so rapid sequences
   // compose atomically and a newer action supersedes an older animation.
   const targetRef = useRef<Viewport | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [tracing, setTracing] = useState(false);
+  const activeIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!tracing) return;
+    const timer = window.setInterval(() => {
+      const prev = activeIndexRef.current;
+      if (prev === null) {
+        activeIndexRef.current = 0;
+        setActiveIndex(0);
+        playLabSound("click");
+        return;
+      }
+      if (prev >= graph.nodes.length - 1) {
+        setTracing(false);
+        playLabSound("chime");
+        return;
+      }
+      activeIndexRef.current = prev + 1;
+      setActiveIndex(prev + 1);
+      playLabSound("click");
+    }, reducedMotion ? 900 : 1100);
+    return () => window.clearInterval(timer);
+  }, [tracing, graph.nodes.length, reducedMotion]);
+
+  const activeNodeId = activeIndex === null ? null : graph.nodes[activeIndex]?.id ?? null;
+  const activeNode = activeIndex === null ? null : graph.nodes[activeIndex] ?? null;
+
+  const startTrace = () => {
+    if (tracing) {
+      setTracing(false);
+      return;
+    }
+    playLabSound("click");
+    activeIndexRef.current = 0;
+    setActiveIndex(0);
+    setTracing(true);
+  };
 
   const nodes = useMemo<Node<ArchitectureNodeData>[]>(
     () =>
@@ -381,30 +421,32 @@ function ExplorerCanvas({
         data: {
           label: (
             <div className="text-left">
-              <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+              <div className="font-mono text-[11px] font-semibold text-primary">
                 {index + 1} · {node.kind}
               </div>
-              <div className="mt-1 text-sm leading-snug font-semibold text-foreground">
+              <div className="mt-2 text-base leading-snug font-medium text-foreground">
                 {architecture[index]}
               </div>
-              <div className="mt-1 text-xs leading-snug text-muted">
+              <div className="mt-2 text-xs leading-relaxed text-muted">
                 {node.detail}
               </div>
             </div>
           ),
         },
         style: {
-          width: 252,
-          padding: "12px 14px",
-          borderRadius: 16,
-          border: `1px solid var(--border)`,
-          borderLeft: `6px solid ${TONE_COLORS[node.tone]}`,
-          background: "var(--surface-raised)",
+          width: 264,
+          padding: "16px",
+          borderRadius: 0,
+          border: activeIndex === index ? "1px solid var(--primary)" : "1px solid var(--border)",
+          borderLeft: `3px solid ${activeIndex === index ? "var(--primary)" : TONE_COLORS[node.tone]}`,
+          background: activeIndex === index ? "var(--surface-raised)" : "var(--surface)",
           color: "var(--foreground)",
-          boxShadow: "0 12px 32px rgb(0 0 0 / 0.22)",
+          opacity: activeIndex === null || activeIndex === index ? 1 : 0.62,
+          boxShadow: activeIndex === index ? "0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent)" : "none",
+          transition: "opacity 180ms ease, border-color 180ms ease, background-color 180ms ease",
         },
       })),
-    [architecture, graph],
+    [architecture, graph, activeIndex],
   );
 
   const edges = useMemo<Edge[]>(
@@ -415,20 +457,20 @@ function ExplorerCanvas({
         target: edge.target,
         label: edge.label,
         type: "smoothstep",
-        animated: false,
+        animated: !reducedMotion && activeNodeId !== null && (edge.source === activeNodeId || edge.target === activeNodeId),
         selectable: false,
         focusable: false,
         markerEnd: {
           type: MarkerType.ArrowClosed,
           color:
             edge.relation === "support"
-              ? "var(--secondary)"
+              ? "var(--muted)"
               : "var(--primary)",
         },
         style: {
           stroke:
             edge.relation === "support"
-              ? "var(--secondary)"
+              ? "var(--muted)"
               : "var(--primary)",
           strokeWidth: 1.8,
           strokeDasharray: edge.relation === "support" ? "6 5" : undefined,
@@ -440,9 +482,9 @@ function ExplorerCanvas({
         },
         labelBgStyle: { fill: "var(--surface)" },
         labelBgPadding: [6, 3] as [number, number],
-        labelBgBorderRadius: 6,
+        labelBgBorderRadius: 0,
       })),
-    [graph],
+    [graph, activeNodeId, reducedMotion],
   );
 
   const applyViewport = (next: Viewport) => {
@@ -486,7 +528,7 @@ function ExplorerCanvas({
   };
 
   const buttonClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan";
+    "inline-flex min-h-11 items-center justify-center rounded-none border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none";
 
   return (
     <div>
@@ -544,11 +586,45 @@ function ExplorerCanvas({
         >
           Fit / reset view
         </button>
+        <button
+          type="button"
+          aria-pressed={tracing}
+          className={`${buttonClassName} ${tracing ? "border-primary bg-primary text-background hover:text-background" : "border-primary text-primary"}`}
+          onClick={startTrace}
+        >
+          {tracing ? "Pause trace" : "Run trace"}
+        </button>
+        {activeIndex !== null ? (
+          <button
+            type="button"
+            className={buttonClassName}
+            onClick={() => {
+              setTracing(false);
+              activeIndexRef.current = null;
+              setActiveIndex(null);
+            }}
+          >
+            Clear trace
+          </button>
+        ) : null}
       </div>
+
+      {activeNode && activeIndex !== null ? (
+        <p
+          aria-live="polite"
+          className="mb-3 border-l-2 border-primary bg-surface px-4 py-3 text-sm text-foreground"
+        >
+          <span className="font-mono text-xs font-semibold text-primary">
+            STEP {activeIndex + 1}/{graph.nodes.length} · {activeNode.kind.toUpperCase()}
+          </span>
+          <span className="mt-1 block font-medium">{architecture[activeIndex]}</span>
+          <span className="mt-0.5 block text-muted">{activeNode.detail}</span>
+        </p>
+      ) : null}
 
       <div
         ref={containerRef}
-        className="relative h-[30rem] overflow-hidden rounded-2xl border border-border bg-background [touch-action:pan-y] sm:h-[34rem]"
+        className="relative h-[30rem] overflow-hidden rounded-none border border-border bg-background [touch-action:pan-y] sm:h-[34rem]"
       >
         <ReactFlow
           nodes={nodes}
@@ -597,10 +673,10 @@ export function ArchitectureExplorer({ slug }: ArchitectureExplorerProps) {
     <section
       aria-labelledby={headingId}
       aria-describedby={descriptionId}
-      className="rounded-3xl border border-border bg-surface p-4 sm:p-6"
+      className="border-t-2 border-primary pt-8"
     >
-      <h3 id={headingId} className="text-xl text-foreground">
-        {project.title} architecture explorer
+      <h3 id={headingId} className="font-heading text-3xl font-medium tracking-[-0.025em] text-foreground">
+        {project.title} component diagram
       </h3>
       <p id={descriptionId} className="mt-2 max-w-3xl text-sm text-muted">
         {graph.summary} Use the toolbar buttons to pan, zoom, or reset the
@@ -622,12 +698,12 @@ export function ArchitectureExplorer({ slug }: ArchitectureExplorerProps) {
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
-          <h4 className="text-sm font-semibold tracking-wide text-foreground uppercase">
+          <h4 className="text-sm font-semibold text-primary">
             Components in order
           </h4>
-          <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm text-muted">
+          <ol className="mt-4 border-t border-border text-sm text-muted">
             {graph.nodes.map((node, index) => (
-              <li key={node.id}>
+              <li key={node.id} className="border-b border-border py-4">
                 <span className="font-semibold text-foreground">
                   {project.architecture[index]}
                 </span>{" "}
@@ -641,12 +717,12 @@ export function ArchitectureExplorer({ slug }: ArchitectureExplorerProps) {
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold tracking-wide text-foreground uppercase">
+          <h4 className="text-sm font-semibold text-primary">
             Relationships
           </h4>
-          <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm text-muted">
+          <ol className="mt-4 border-t border-border text-sm text-muted">
             {graph.edges.map((edge) => (
-              <li key={edge.id}>
+              <li key={edge.id} className="border-b border-border py-4">
                 <span className="font-semibold text-foreground">
                   {nodeTitles.get(edge.source)}
                 </span>{" "}

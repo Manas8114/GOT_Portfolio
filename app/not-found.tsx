@@ -19,27 +19,27 @@ export const metadata: Metadata = {
 };
 
 const focusClass =
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#55D6E8]';
-const linkClass = `inline-flex rounded-full border border-white/15 bg-[#10121A] px-5 py-2.5 font-medium text-white transition-colors motion-reduce:transition-none hover:border-[#55D6E8] hover:text-[#55D6E8] ${focusClass}`;
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary';
+const linkClass = `inline-flex min-h-11 items-center rounded-none border border-border bg-background px-5 py-2.5 font-semibold text-foreground transition-colors motion-reduce:transition-none hover:border-primary hover:text-primary ${focusClass}`;
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[70dvh] w-full max-w-6xl items-center px-5 py-20 text-white sm:px-8 lg:py-28">
-      <section aria-labelledby="not-found-heading" className="max-w-3xl">
-        <p className="font-mono text-sm font-medium tracking-[0.24em] text-[#55D6E8] uppercase">
+    <main className="mx-auto flex min-h-[70dvh] w-full max-w-[88rem] items-center px-5 py-20 text-foreground sm:px-8 lg:px-12 lg:py-28">
+      <section aria-labelledby="not-found-heading" className="w-full max-w-4xl border-t-2 border-primary pt-10">
+        <p className="flex items-center gap-3 text-sm font-semibold text-primary before:h-px before:w-10 before:bg-primary before:content-['']">
           404
         </p>
         <h1
           id="not-found-heading"
-          className="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl lg:text-6xl"
+          className="mt-6 max-w-4xl text-5xl font-medium leading-[0.98] tracking-[-0.04em] text-balance sm:text-7xl lg:text-8xl"
         >
           This page could not be found
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
+        <p className="mt-5 max-w-2xl text-base leading-8 text-muted sm:text-lg">
           The address may have changed, or the page may no longer exist. Continue from one of
           the main sections below.
         </p>
-        <nav aria-label="Helpful links" className="mt-8">
+        <nav aria-label="Helpful links" className="mt-10 border-t border-border pt-8">
           <ul className="flex flex-wrap gap-3">
             <li>
               <Link href="/" className={linkClass}>

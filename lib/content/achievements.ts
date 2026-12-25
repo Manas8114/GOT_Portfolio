@@ -25,6 +25,14 @@ export const achievements: Achievement[] = [
     relatedProjectSlug: 'intent-driven-atsc-slicing',
   },
   {
+    slug: 'ucd-hackathon-first-place',
+    title: 'UCD Hackathon',
+    kind: AchievementKind.Competition,
+    placement: 'First Place',
+    description: 'First place at the UCD Hackathon.',
+    year: 2026,
+  },
+  {
     slug: 'itu-build-a-thon-5-first-place',
     title: 'ITU Build-a-thon 5.0',
     kind: AchievementKind.Competition,

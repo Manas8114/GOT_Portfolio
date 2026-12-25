@@ -25,8 +25,8 @@ type DocumentedMeasurement = (typeof bayesOptCudaMeasurements)[number] & {
 };
 
 const presentation = {
-  kernel: { fill: '#4f74e8', pattern: 'solid' },
-  fp16: { fill: '#2aa9c9', pattern: 'hatched' },
+  kernel: { fill: '#D6A84B', pattern: 'solid' },
+  fp16: { fill: '#ECE7DC', pattern: 'hatched' },
 } as const;
 
 const measurements: readonly DocumentedMeasurement[] = bayesOptCudaMeasurements.map(
@@ -63,34 +63,34 @@ function MeasurementChart({
               patternTransform="rotate(45)"
             >
               <rect width="8" height="8" fill={measurement.fill} />
-              <rect width="3" height="8" fill="#10121a" opacity="0.55" />
+              <rect width="3" height="8" fill="#101114" opacity="0.62" />
             </pattern>
           </defs>
-          <CartesianGrid vertical={false} stroke="#2a3042" strokeDasharray="3 3" />
+          <CartesianGrid vertical={false} stroke="#34363E" strokeDasharray="3 3" />
           <XAxis
             dataKey="chartLabel"
             interval={0}
-            tick={{ fill: '#f4f6fb', fontSize: 12 }}
+            tick={{ fill: '#ECE7DC', fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: '#2a3042' }}
+            axisLine={{ stroke: '#34363E' }}
           />
           <YAxis
             domain={[0, 3.6]}
             ticks={[0, 1, 2, 3]}
             tickFormatter={(value: number) => `${value}x`}
-            tick={{ fill: '#a7b0c2', fontSize: 12 }}
+            tick={{ fill: '#ABA69C', fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: '#2a3042' }}
+            axisLine={{ stroke: '#34363E' }}
             width={36}
           />
-          <Bar dataKey="value" isAnimationActive={false} maxBarSize={76} radius={[4, 4, 0, 0]}>
+          <Bar dataKey="value" isAnimationActive={false} maxBarSize={84} radius={[0, 0, 0, 0]}>
             <Cell fill={fill} stroke={measurement.fill} strokeWidth={2} />
             <LabelList
               dataKey="displayValue"
               position="top"
-              fill="#f4f6fb"
-              fontSize={16}
-              fontWeight={700}
+              fill="#D6A84B"
+              fontSize={18}
+              fontWeight={600}
             />
           </Bar>
         </BarChart>
@@ -105,51 +105,45 @@ export function CudaBenchmarkExplorer({ className }: CudaBenchmarkExplorerProps)
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className={`min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6${className ? ` ${className}` : ''}`}
+      className={`min-w-0 border-t-2 border-primary pt-8${className ? ` ${className}` : ''}`}
     >
-      <h2 id={`${id}-heading`} className="sr-only">
-        CUDA benchmark explorer
-      </h2>
-
       <div className="space-y-2">
-        <p className="font-heading text-xl leading-snug text-foreground sm:text-2xl">
+        <h3 id={`${id}-heading`} className="font-heading text-3xl font-medium leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">
           Documented BayesOpt-CUDA speed-ups
-        </p>
+        </h3>
         <p className="max-w-3xl text-sm leading-6 text-muted">
-          The kernel-level result and the FP16 mixed-precision result are separate documented
-          claims with different scopes. They are shown in separate
-          panels on the same speed-up scale and should not be read as a head-to-head comparison.
+          Separate panels on one speed-up scale; they should not be read as a head-to-head comparison.
         </p>
       </div>
 
-      <div className="mt-6 grid min-w-0 gap-4 md:grid-cols-2">
+      <div className="mt-10 grid min-w-0 gap-10 md:grid-cols-2 lg:gap-14">
         {measurements.map((measurement) => (
           <article
             key={measurement.id}
-            className="min-w-0 rounded-xl border border-border bg-background p-4"
+            className="evidence-row min-w-0 border-t border-border pt-6"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <p className="text-sm font-semibold text-primary">
               {measurement.scope} · {measurement.pattern} bar
             </p>
-            <h3 className="mt-2 font-heading text-lg leading-snug text-foreground">
+            <h3 className="mt-3 font-heading text-2xl font-medium leading-snug tracking-[-0.02em] text-foreground">
               {measurement.measurement}
             </h3>
-            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+            <p className="mt-4 font-mono text-5xl font-medium tracking-[-0.04em] text-primary">
               {measurement.displayValue}
             </p>
             <MeasurementChart measurement={measurement} patternId={`${id}-${measurement.id}-hatch`} />
-            <dl className="mt-2 space-y-2 text-sm leading-6">
+            <dl className="mt-4 space-y-4 border-t border-border pt-5 text-sm leading-6">
               <div>
-                <dt className="font-medium text-foreground">Baseline</dt>
-                <dd className="text-muted">{measurement.baseline}</dd>
+                <dt className="text-sm font-semibold text-primary">Baseline</dt>
+                <dd className="mt-1 text-muted">{measurement.baseline}</dd>
               </div>
               <div>
-                <dt className="font-medium text-foreground">Hardware</dt>
-                <dd className="text-muted">{measurement.hardware}</dd>
+                <dt className="text-sm font-semibold text-primary">Hardware</dt>
+                <dd className="mt-1 text-muted">{measurement.hardware}</dd>
               </div>
               <div>
-                <dt className="font-medium text-foreground">Conditions</dt>
-                <dd className="text-muted">{measurement.conditions}</dd>
+                <dt className="text-sm font-semibold text-primary">Conditions</dt>
+                <dd className="mt-1 text-muted">{measurement.conditions}</dd>
               </div>
             </dl>
           </article>
@@ -157,16 +151,16 @@ export function CudaBenchmarkExplorer({ className }: CudaBenchmarkExplorerProps)
       </div>
 
       <div
-        className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        className="mt-12 overflow-x-visible border-y border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:overflow-x-auto"
         tabIndex={0}
         role="region"
         aria-label="Documented BayesOpt-CUDA measurements (scrollable table)"
       >
-        <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
-          <caption className="bg-background px-4 py-3 text-left font-medium text-foreground">
+        <table className="block w-full min-w-0 border-collapse text-left text-sm sm:table sm:min-w-[44rem]">
+          <caption className="block px-0 py-4 text-left font-heading text-xl font-medium text-foreground sm:table-caption">
             Documented BayesOpt-CUDA measurements in table form
           </caption>
-          <thead className="bg-surface-raised text-foreground">
+          <thead className="border-t-2 border-primary text-foreground max-sm:absolute max-sm:h-px max-sm:w-px max-sm:overflow-hidden max-sm:whitespace-nowrap max-sm:[clip-path:inset(50%)]">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">Measurement</th>
               <th scope="col" className="px-4 py-3 font-semibold">Scope</th>
@@ -176,19 +170,19 @@ export function CudaBenchmarkExplorer({ className }: CudaBenchmarkExplorerProps)
               <th scope="col" className="px-4 py-3 font-semibold">Conditions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border bg-background">
+          <tbody className="block divide-y divide-border sm:table-row-group">
             {measurements.map((measurement) => (
-              <tr key={measurement.id} className="align-top">
-                <th scope="row" className="px-4 py-3 font-medium text-foreground">
+              <tr key={measurement.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-4 align-top sm:table-row sm:py-0">
+                <th scope="row" className="order-1 px-0 py-1 font-semibold text-foreground [overflow-wrap:anywhere] sm:px-4 sm:py-3 sm:font-medium">
                   {measurement.measurement}
                 </th>
-                <td className="px-4 py-3 text-muted">{measurement.scope}</td>
-                <td className="px-4 py-3 font-mono font-semibold text-foreground">
+                <td className="order-3 col-span-2 flex gap-3 px-0 py-1 text-muted [overflow-wrap:anywhere] before:w-24 before:shrink-0 before:pt-0.5 before:font-mono before:text-[0.72rem] before:content-['Scope'] sm:table-cell sm:px-4 sm:py-3 sm:before:content-none">{measurement.scope}</td>
+                <td className="order-2 px-0 py-1 text-right font-mono text-base font-semibold text-primary sm:px-4 sm:py-3 sm:text-left">
                   {measurement.displayValue}
                 </td>
-                <td className="px-4 py-3 text-muted">{measurement.baseline}</td>
-                <td className="px-4 py-3 text-muted">{measurement.hardware}</td>
-                <td className="px-4 py-3 text-muted">{measurement.conditions}</td>
+                <td className="order-4 col-span-2 flex gap-3 px-0 py-1 text-muted [overflow-wrap:anywhere] before:w-24 before:shrink-0 before:pt-0.5 before:font-mono before:text-[0.72rem] before:content-['Baseline'] sm:table-cell sm:px-4 sm:py-3 sm:before:content-none">{measurement.baseline}</td>
+                <td className="order-5 col-span-2 flex gap-3 px-0 py-1 text-muted [overflow-wrap:anywhere] before:w-24 before:shrink-0 before:pt-0.5 before:font-mono before:text-[0.72rem] before:content-['Hardware'] sm:table-cell sm:px-4 sm:py-3 sm:before:content-none">{measurement.hardware}</td>
+                <td className="order-6 col-span-2 flex gap-3 px-0 py-1 text-muted [overflow-wrap:anywhere] before:w-24 before:shrink-0 before:pt-0.5 before:font-mono before:text-[0.72rem] before:content-['Conditions'] sm:table-cell sm:px-4 sm:py-3 sm:before:content-none">{measurement.conditions}</td>
               </tr>
             ))}
           </tbody>

@@ -12,7 +12,7 @@ const Constellation = dynamic(
     loading: () => (
       <div
         role="status"
-        className="flex min-h-[36rem] items-center justify-center rounded-3xl border border-border bg-surface p-6 text-sm text-muted lg:min-h-[42rem]"
+        className="flex min-h-[36rem] items-center justify-center border border-border border-t-2 border-t-primary bg-background p-6 font-mono text-sm text-muted lg:min-h-[42rem]"
       >
         Loading technology constellation…
       </div>

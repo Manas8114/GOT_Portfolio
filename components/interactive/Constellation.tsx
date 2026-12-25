@@ -59,7 +59,7 @@ function PublicationLink({ publication }: { publication: Publication }) {
 function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className='min-w-0'>
-      <p className='font-medium text-foreground'>{title}</p>
+      <p className='text-sm font-semibold text-primary'>{title}</p>
       <div className='mt-2'>{children}</div>
     </div>
   );
@@ -67,13 +67,13 @@ function DetailSection({ title, children }: { title: string; children: ReactNode
 
 function TagList({ values }: { values: string[] }) {
   return (
-    <ul className='flex flex-wrap gap-2'>
-      {values.map((value) => (
-        <li
-          key={value}
-          className='max-w-full break-words rounded-full border border-border bg-background px-2.5 py-1 text-xs leading-5 text-muted'
-        >
-          {value}
+    <ul className='flex flex-wrap gap-x-3 gap-y-1 text-sm leading-6 text-muted'>
+      {values.map((value, index) => (
+        <li key={value} className='flex max-w-full items-baseline gap-3 break-words'>
+          <span>{value}</span>
+          {index < values.length - 1 ? (
+            <span aria-hidden='true' className='text-primary'>·</span>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -138,17 +138,17 @@ export function Constellation({
   return (
     <section aria-labelledby={headingId} className={`min-w-0 ${className}`}>
       <div className='max-w-3xl'>
-        <p className='font-mono text-xs font-medium uppercase tracking-[0.2em] text-cyan'>
+        <p className="flex items-center gap-3 text-sm font-semibold text-primary before:h-px before:w-10 before:bg-primary before:content-['']">
           {variant === 'research' ? 'Research interests' : 'Technology'}
         </p>
-        <Heading id={headingId} className='mt-2 font-heading text-3xl text-foreground sm:text-4xl'>
+        <Heading id={headingId} className='mt-4 font-heading text-4xl font-medium leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl'>
           {renderedHeading}
         </Heading>
         <p className='mt-3 text-muted'>{description ?? defaultDescription}</p>
       </div>
 
       <div className='mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]'>
-        <div className='relative min-w-0 overflow-hidden rounded-3xl border border-border bg-surface p-4 sm:p-5'>
+        <div className='relative min-w-0 overflow-hidden border-y-2 border-primary py-6 sm:py-8'>
           <svg
             aria-hidden='true'
             focusable='false'
@@ -157,7 +157,7 @@ export function Constellation({
             className='pointer-events-none absolute inset-0 h-full w-full'
           >
             {points.map((point, index) => (
-              <circle key={index} cx={point.x} cy={point.y} r={0.8} fill='var(--cyan)' opacity={0.55} />
+              <circle key={index} cx={point.x} cy={point.y} r={0.8} fill='var(--primary)' opacity={0.45} />
             ))}
           </svg>
 
@@ -171,24 +171,22 @@ export function Constellation({
                     aria-pressed={isSelected}
                     aria-controls={detailId}
                     onClick={() => setSelectedId(isSelected ? null : node.id)}
-                    className={`min-h-11 w-full rounded-2xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none ${
+                    className={`min-h-11 w-full rounded-none border px-3 py-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       isSelected
-                        ? 'border-cyan bg-surface-raised ring-2 ring-cyan/40'
-                        : 'border-border bg-background/80 hover:border-primary'
+                        ? 'border-primary bg-surface shadow-[inset_3px_0_0_var(--primary)]'
+                        : 'border-border bg-background hover:border-primary hover:bg-surface'
                     }`}
                   >
                     <span className='flex items-start justify-between gap-2'>
                       <span className='min-w-0 break-words font-medium text-foreground'>{node.name}</span>
                       {isSelected ? (
-                        <span aria-hidden='true' className='text-cyan'>
-                          ●
-                        </span>
+                        <span aria-hidden='true' className='mt-1.5 h-2 w-2 shrink-0 bg-primary' />
                       ) : null}
                     </span>
-                    <span className='mt-1 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted'>
+                    <span className='mt-1 block text-[11px] font-medium text-muted'>
                       {node.categoryTitle}
                     </span>
-                    {isSelected ? <span className='mt-1 block text-xs font-semibold text-cyan'>Selected</span> : null}
+                    {isSelected ? <span className='mt-1 block text-xs font-semibold text-primary'>Selected</span> : null}
                   </button>
                 </li>
               );
@@ -199,11 +197,11 @@ export function Constellation({
           </p>
         </div>
 
-        <div id={detailId} aria-live='polite' className='min-w-0 space-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-6'>
+        <div id={detailId} aria-live='polite' className='min-w-0 space-y-5 border-t-2 border-primary pt-6'>
           {selected ? (
             <>
               <div>
-                <DetailHeading ref={detailHeadingRef} tabIndex={-1} className='font-heading text-2xl text-foreground'>
+                <DetailHeading ref={detailHeadingRef} tabIndex={-1} className='font-heading text-3xl font-medium tracking-[-0.025em] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'>
                   {selected.name}
                 </DetailHeading>
                 <p className='mt-1 text-sm text-muted'>{selected.categoryTitle}</p>
@@ -286,17 +284,17 @@ export function Constellation({
       </p>
 
       {showStaticList ? (
-        <details className='mt-6 min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5'>
-        <summary className='min-h-11 cursor-pointer font-medium text-foreground'>
+        <details className='mt-8 min-w-0 border-y border-border py-6'>
+        <summary className='min-h-11 cursor-pointer font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none'>
           All {variant} connections as a static list
         </summary>
-        <ul className='mt-4 grid gap-5 md:grid-cols-2'>
+        <ul className='mt-6 border-t border-border'>
           {nodes.map((node) => {
             const projects = projectsFor(node);
             const nodePublications = publicationsFor(node);
             const skills = relatedSkillsFor(node);
             return (
-              <li key={node.id} className='min-w-0 break-words'>
+              <li key={node.id} className='evidence-row min-w-0 break-words border-b border-border py-6'>
                 <p className='font-medium text-foreground'>
                   {node.name} <span className='font-normal text-muted'>({node.categoryTitle})</span>
                 </p>

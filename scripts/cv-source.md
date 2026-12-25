@@ -55,6 +55,7 @@ End-to-end NLP pipeline using TF-IDF, SVM, and a DistilBERT fine-tune, documente
 
 ## Achievements
 
+- First Place — UCD Hackathon
 - First Place — ITU Build-a-thon 5.0
 - First Place — ITU Build-a-thon 4.0
 - First Place — IIT Delhi Build-a-thon 3.0

@@ -198,9 +198,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content
-          className="fixed left-1/2 top-[8vh] z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-2xl shadow-black/60 outline-none sm:top-[14vh]"
+          className="fixed left-1/2 top-[8vh] z-50 w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-none border border-border border-t-2 border-t-primary bg-surface text-foreground outline-none sm:top-[12vh]"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             inputRef.current?.focus();
@@ -227,7 +227,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </Dialog.Description>
           <Command label="Command palette" loop vimBindings={false}>
             <div className="flex items-center gap-3 border-b border-border px-4 focus-within:border-primary">
-              <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-muted" />
+              <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
               <Command.Input
                 ref={inputRef}
                 value={search}
@@ -236,7 +236,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 placeholder="Search pages, projects, publications…"
                 className="h-14 w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted"
               />
-              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted sm:inline-block">
+              <kbd className="hidden shrink-0 rounded-none border border-primary/50 px-2 py-1 font-mono text-[10px] font-semibold text-primary sm:inline-block">
                 Esc
               </kbd>
             </div>
@@ -251,7 +251,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 <Command.Group
                   key={group.heading}
                   heading={group.heading}
-                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-4 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-muted"
+                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-primary"
                 >
                   {group.entries.map((entry) => (
                     <Command.Item
@@ -259,7 +259,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                       value={entry.id}
                       keywords={[entry.label, ...entry.keywords]}
                       onSelect={() => handleSelect(entry)}
-                      className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm text-muted data-[selected=true]:bg-surface-raised data-[selected=true]:text-foreground"
+                      className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-none border-l-2 border-transparent px-3 py-3 text-sm text-muted data-[selected=true]:border-primary data-[selected=true]:bg-background data-[selected=true]:text-foreground"
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-foreground">
@@ -271,7 +271,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           </span>
                         ) : null}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted">
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-primary">
                         {entry.hint}
                       </span>
                     </Command.Item>

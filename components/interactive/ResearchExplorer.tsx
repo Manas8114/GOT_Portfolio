@@ -42,7 +42,7 @@ function FilterSelect({ id, label, value, options, onChange }: FilterSelectProps
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 py-2 text-base text-foreground sm:text-sm"
+        className="min-h-11 w-full rounded-none border border-border bg-background px-3 py-2 text-base text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none sm:text-sm"
       >
         <option value={ALL}>
           {label === 'Methodology' ? 'All methodologies' : `All ${label.toLowerCase()}s`}
@@ -90,15 +90,15 @@ function TagList({ label, values }: { label: string; values: string[] }) {
 
   return (
     <div className="min-w-0">
-      <dt className="text-sm font-medium text-foreground">{label}</dt>
+      <dt className="text-sm font-semibold text-primary">{label}</dt>
       <dd className="mt-2">
-        <ul className="flex flex-wrap gap-2" aria-label={label}>
-          {values.map((value) => (
-            <li
-              key={value}
-              className="max-w-full break-words rounded-full border border-border bg-background px-2.5 py-1 text-xs leading-5 text-muted"
-            >
-              {value}
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-6 text-muted" aria-label={label}>
+          {values.map((value, index) => (
+            <li key={value} className="flex max-w-full items-baseline gap-3 break-words">
+              <span>{value}</span>
+              {index < values.length - 1 ? (
+                <span aria-hidden="true" className="text-primary">·</span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -216,10 +216,10 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
         role="search"
         aria-label="Filter publications"
         onSubmit={(event) => event.preventDefault()}
-        className="rounded-2xl border border-border bg-surface p-4 sm:p-5"
+        className="border-y-2 border-primary py-6 sm:py-8"
       >
         <div>
-          <label htmlFor={`${id}-search`} className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={`${id}-search`} className="mb-2 block text-sm font-semibold text-primary">
             Search publications
           </label>
           <input
@@ -230,7 +230,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by title, venue, topic, or methodology"
             autoComplete="off"
-            className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-foreground placeholder:text-muted sm:text-sm"
+            className="min-h-11 w-full rounded-none border border-border bg-background px-3 py-2 text-base text-foreground transition-colors placeholder:text-muted hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none sm:text-sm"
           />
         </div>
 
@@ -248,7 +248,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p role="status" aria-live="polite" className="text-sm text-muted">
+          <p role="status" aria-live="polite" className="font-mono text-sm font-semibold text-primary">
             Showing {results.length} of {publications.length}{' '}
             {publications.length === 1 ? 'publication' : 'publications'}
           </p>
@@ -256,7 +256,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
             type="button"
             onClick={resetFilters}
             disabled={!isFiltered}
-            className="min-h-11 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 rounded-none border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
           >
             Clear search and filters
           </button>
@@ -264,7 +264,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
       </form>
 
       {results.length > 0 ? (
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-10 border-t border-border">
           {results.map((publication) => {
             const status = statusLabels[publication.status];
             const presentation = publication.presentation
@@ -282,12 +282,12 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
                   id={`publication-${publication.slug}`}
                   tabIndex={-1}
                   aria-labelledby={`${id}-${publication.slug}-title`}
-                  className="min-w-0 scroll-mt-24 space-y-4 rounded-2xl border border-border bg-surface p-5 outline-none [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-primary sm:p-6"
+                  className="evidence-row reveal min-w-0 scroll-mt-24 space-y-5 border-b border-l-2 border-border py-9 pl-6 pr-2 outline-none [border-left-color:var(--primary)] [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-primary sm:py-11 sm:pl-8 sm:pr-4"
                 >
                   <div className="space-y-2">
                     <h3
                       id={`${id}-${publication.slug}-title`}
-                      className="font-heading text-xl leading-snug text-foreground sm:text-2xl"
+                      className="max-w-4xl font-heading text-3xl font-medium leading-tight tracking-[-0.025em] text-foreground sm:text-4xl"
                     >
                       {publication.title}
                     </h3>
@@ -295,7 +295,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
                       <p className="text-sm text-muted">{publication.authors.join(', ')}</p>
                     ) : null}
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                      <span className="font-medium text-foreground">{publication.venue}</span>
+                      <span className="font-semibold text-primary">{publication.venue}</span>
                       {!publication.venue.includes(String(publication.year)) ? (
                         <>
                           <span aria-hidden="true">·</span>
@@ -316,7 +316,7 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
                   {publication.award || publication.paperId ? (
                     <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {publication.award ? (
-                        <span className="font-medium text-cyan">{publication.award}</span>
+                        <span className="font-semibold text-primary">{publication.award}</span>
                       ) : null}
                       {publication.paperId ? (
                         <span className="font-mono text-muted">Paper ID {publication.paperId}</span>
@@ -367,15 +367,15 @@ export function ResearchExplorer({ publications }: ResearchExplorerProps) {
           })}
         </ul>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-6 text-center sm:p-8">
-          <h3 className="font-heading text-lg text-foreground">No publications match your search</h3>
+        <div className="mt-10 border-y border-border py-12 text-center sm:py-16">
+          <h3 className="font-heading text-2xl font-medium tracking-[-0.02em] text-foreground">No publications match your search</h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
             Try a different search term, or clear the search and filters to see every publication.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 min-h-11 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary"
+            className="mt-6 min-h-11 rounded-none border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
           >
             Clear search and filters
           </button>
