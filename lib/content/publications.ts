@@ -9,6 +9,18 @@ export enum PresentationType {
   Presented = 'presented',
 }
 
+/** Display labels shared by the homepage, research explorer, and terminal. */
+export const publicationStatusLabels: Record<PublicationStatus, string> = {
+  [PublicationStatus.Accepted]: 'Accepted',
+  [PublicationStatus.Presented]: 'Presented',
+  [PublicationStatus.CopyrightPending]: 'IEEE copyright pending',
+};
+
+export const presentationLabels: Record<PresentationType, string> = {
+  [PresentationType.Oral]: 'Oral presentation',
+  [PresentationType.Presented]: 'Presented',
+};
+
 export interface Publication {
   slug: string;
   title: string;

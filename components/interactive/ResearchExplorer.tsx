@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  PresentationType,
-  PublicationStatus,
+  publicationStatusLabels as statusLabels,
+  presentationLabels,
   type Publication,
 } from '@/lib/content/publications';
 
@@ -12,17 +12,6 @@ export interface ResearchExplorerProps {
 }
 
 const ALL = 'all';
-
-const statusLabels: Record<PublicationStatus, string> = {
-  [PublicationStatus.Accepted]: 'Accepted',
-  [PublicationStatus.Presented]: 'Presented',
-  [PublicationStatus.CopyrightPending]: 'IEEE copyright pending',
-};
-
-const presentationLabels: Record<PresentationType, string> = {
-  [PresentationType.Oral]: 'Oral presentation',
-  [PresentationType.Presented]: 'Presented',
-};
 
 interface FilterSelectProps {
   id: string;

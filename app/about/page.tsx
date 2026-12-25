@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AboutConstellation } from '@/components/interactive/AboutConstellation';
+import { LazyConstellation } from '@/components/interactive/LazyConstellation';
 import {
   constellationNodesFor,
   projectsForNode,
@@ -139,7 +139,11 @@ export default function AboutPage() {
           levels. The static sections on this page remain complete without it.
         </p>
         <div className="mt-8">
-          <AboutConstellation />
+          <LazyConstellation
+            variant="research"
+            heading="Explore documented connections"
+            description="Select a labelled topic to see the projects, publications, and related skills documented as connected to it."
+          />
         </div>
         <details className="mt-8 border-y border-border py-6">
           <summary className={`min-h-11 cursor-pointer font-medium text-foreground ${focusClass}`}>

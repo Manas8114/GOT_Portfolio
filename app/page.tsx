@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Download, Mail } from "lucide-react";
 import { ResearchConsole } from "@/components/home/ResearchConsole";
-import { HomeConstellation } from "@/components/interactive/HomeConstellation";
+import { LazyConstellation } from "@/components/interactive/LazyConstellation";
 import { HomeTerminal } from "@/components/interactive/HomeTerminal";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { homeStructuredData } from "@/lib/structured-data";
 import {
   achievements,
   featuredProjects,
-  PresentationType,
+  presentationLabels,
   profile,
-  PublicationStatus,
+  publicationStatusLabels,
   publications,
   skillCategories,
   type ProjectMetric,
@@ -24,17 +24,6 @@ const eyebrowClass =
 const mutedClass = "[color:var(--muted)]";
 const cardClass = "border-t-2 pt-7 [border-color:var(--primary)]";
 const textLinkClass = `group inline-flex min-h-11 items-center gap-2 font-semibold [color:var(--primary)] underline decoration-[color-mix(in_srgb,var(--primary)_45%,transparent)] underline-offset-4 transition-colors hover:[color:var(--foreground)] motion-reduce:transition-none ${focusClass}`;
-
-const publicationStatusLabels: Record<PublicationStatus, string> = {
-  [PublicationStatus.Accepted]: "Accepted",
-  [PublicationStatus.Presented]: "Presented",
-  [PublicationStatus.CopyrightPending]: "IEEE copyright pending",
-};
-
-const presentationLabels: Record<PresentationType, string> = {
-  [PresentationType.Oral]: "Oral presentation",
-  [PresentationType.Presented]: "Presented",
-};
 
 const projectSpans = [
   "xl:col-span-7",
@@ -430,7 +419,11 @@ export default function Home() {
             headingId="technology-heading"
           />
 
-          <HomeConstellation />
+          <LazyConstellation
+            variant="technology"
+            heading="Technology constellation preview"
+            description="Select a labelled language, system, or tool to see the projects, publications, and related skills documented as connected to it."
+          />
 
           <div className="mb-8 mt-16 max-w-3xl md:mt-20">
             <h3 className="text-3xl font-medium tracking-[-0.03em] sm:text-4xl">Static technology index</h3>
