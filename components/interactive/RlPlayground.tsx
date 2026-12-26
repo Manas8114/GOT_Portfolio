@@ -2,185 +2,24 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { playLabSound } from '@/lib/lab-sound';
+import {
+  ACTIONS,
+  COLS,
+  DEFAULT_OBSTACLES,
+  GOAL,
+  INITIAL_EPSILON,
+  initialState,
+  MAX_STEPS,
+  ROWS,
+  runTrainingBurst,
+  START,
+  stepSim,
+  type SimState,
+} from './rl-sim';
+import { RlRewardChart } from './RlRewardChart';
 
 export interface RlPlaygroundProps {
   className?: string;
-}
-
-const ROWS = 6;
-const COLS = 6;
-const START = { row: 5, col: 0 };
-const GOAL = { row: 0, col: 5 };
-const ACTIONS = [
-  { name: 'Up', arrow: '↑', dr: -1, dc: 0 },
-  { name: 'Right', arrow: '→', dr: 0, dc: 1 },
-  { name: 'Down', arrow: '↓', dr: 1, dc: 0 },
-  { name: 'Left', arrow: '←', dr: 0, dc: -1 },
-] as const;
-const ALPHA = 0.2;
-const GAMMA = 0.9;
-const MAX_STEPS = 60;
-const SEED = 20261223;
-const INITIAL_EPSILON = 0.2;
-// Bound retained chart points; totals below keep the count and average exact.
-const MAX_HISTORY = 200;
-
-type Mode = 'Exploring' | 'Exploiting';
-
-interface SimState {
-  row: number;
-  col: number;
-  episode: number;
-  step: number;
-  episodeReward: number;
-  history: number[];
-  completedEpisodes: number;
-  rewardTotal: number;
-  lastAction: number | null;
-  mode: Mode | null;
-  lastReward: number | null;
-  outcome: string;
-  q: number[][];
-  rngState: number;
-  shieldInterventions: number;
-}
-
-function initialState(): SimState {
-  return {
-    row: START.row,
-    col: START.col,
-    episode: 1,
-    step: 0,
-    episodeReward: 0,
-    history: [],
-    completedEpisodes: 0,
-    rewardTotal: 0,
-    lastAction: null,
-    mode: null,
-    lastReward: null,
-    outcome: 'No episode completed yet.',
-    q: Array.from({ length: ROWS * COLS }, () => [0, 0, 0, 0]),
-    rngState: SEED,
-    shieldInterventions: 0,
-  };
-}
-
-// mulberry32: small seeded PRNG, so a full reset replays the same sequence.
-function nextRandom(rngState: number): { value: number; rngState: number } {
-  const nextState = (rngState + 0x6d2b79f5) >>> 0;
-  let t = nextState;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return { value: ((t ^ (t >>> 14)) >>> 0) / 4294967296, rngState: nextState };
-}
-
-const DEFAULT_OBSTACLES = new Set(['1,2', '2,2', '3,4', '4,1']);
-
-function isCellBlocked(row: number, col: number, obstacles: Set<string>): boolean {
-  return (
-    row < 0 ||
-    row >= ROWS ||
-    col < 0 ||
-    col >= COLS ||
-    obstacles.has(`${row},${col}`)
-  );
-}
-
-function stepSim(
-  prev: SimState,
-  epsilon: number,
-  obstacles: Set<string>,
-  shieldEnabled: boolean,
-): { next: SimState; reachedGoal: boolean; shielded: boolean } {
-  const stateIndex = prev.row * COLS + prev.col;
-  const decision = nextRandom(prev.rngState);
-  let rngState = decision.rngState;
-  let action: number;
-  let mode: Mode;
-  if (decision.value < epsilon) {
-    // Epsilon-greedy exploration: uniform random action.
-    const pick = nextRandom(rngState);
-    rngState = pick.rngState;
-    action = Math.floor(pick.value * ACTIONS.length);
-    mode = 'Exploring';
-  } else {
-    // Exploitation: highest Q-value, first action wins ties (deterministic).
-    action = prev.q[stateIndex].indexOf(Math.max(...prev.q[stateIndex]));
-    mode = 'Exploiting';
-  }
-
-  let shielded = false;
-  let move = ACTIONS[action];
-  let targetRow = prev.row + move.dr;
-  let targetCol = prev.col + move.dc;
-
-  if (shieldEnabled && isCellBlocked(targetRow, targetCol, obstacles)) {
-    // Safety shield intercepts blocked moves and selects the best valid action.
-    let bestSafeAction = -1;
-    let bestSafeQ = -Infinity;
-    for (let i = 0; i < ACTIONS.length; i += 1) {
-      const candidate = ACTIONS[i];
-      if (!isCellBlocked(prev.row + candidate.dr, prev.col + candidate.dc, obstacles)) {
-        const value = prev.q[stateIndex][i];
-        if (value > bestSafeQ) {
-          bestSafeQ = value;
-          bestSafeAction = i;
-        }
-      }
-    }
-    if (bestSafeAction !== -1) {
-      shielded = true;
-      action = bestSafeAction;
-      move = ACTIONS[action];
-      targetRow = prev.row + move.dr;
-      targetCol = prev.col + move.dc;
-    }
-  }
-
-  const blocked = isCellBlocked(targetRow, targetCol, obstacles);
-  const row = blocked ? prev.row : targetRow;
-  const col = blocked ? prev.col : targetCol;
-  const reachedGoal = row === GOAL.row && col === GOAL.col;
-  const reward = reachedGoal ? 10 : blocked ? -2 : -1;
-  const step = prev.step + 1;
-  const episodeReward = prev.episodeReward + reward;
-  // Tabular Q-learning: Q(s,a) += alpha * (r + gamma * max_a' Q(s',a') - Q(s,a)).
-  // Terminal transitions bootstrap from 0 instead of the next state.
-  const q = prev.q.map((values) => [...values]);
-  const target = reachedGoal ? reward : reward + GAMMA * Math.max(...q[row * COLS + col]);
-  q[stateIndex][action] += ALPHA * (target - q[stateIndex][action]);
-  const base: SimState = {
-    ...prev,
-    row,
-    col,
-    step,
-    episodeReward,
-    q,
-    rngState,
-    lastAction: action,
-    mode,
-    lastReward: reward,
-    shieldInterventions: prev.shieldInterventions + (shielded ? 1 : 0),
-  };
-  if (reachedGoal || step >= MAX_STEPS) {
-    return {
-      reachedGoal,
-      shielded,
-      next: {
-        ...base,
-        row: START.row,
-        col: START.col,
-        episode: prev.episode + 1,
-        step: 0,
-        episodeReward: 0,
-        history: [...prev.history, episodeReward].slice(-MAX_HISTORY),
-        completedEpisodes: prev.completedEpisodes + 1,
-        rewardTotal: prev.rewardTotal + episodeReward,
-        outcome: `Episode ${prev.episode} ${reachedGoal ? 'reached the goal' : `hit the ${MAX_STEPS}-step limit`} with reward ${episodeReward}. Episode ${prev.episode + 1} has started.`,
-      },
-    };
-  }
-  return { reachedGoal: false, shielded, next: base };
 }
 
 const buttonClass =
@@ -211,21 +50,10 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
   const shieldRef = useRef(shieldEnabled);
   const simRef = useRef(sim);
 
-  useEffect(() => {
-    simRef.current = sim;
-  }, [sim]);
-
-  useEffect(() => {
-    epsilonRef.current = epsilon;
-  }, [epsilon]);
-
-  useEffect(() => {
-    obstaclesRef.current = obstacles;
-  }, [obstacles]);
-
-  useEffect(() => {
-    shieldRef.current = shieldEnabled;
-  }, [shieldEnabled]);
+  useEffect(() => { simRef.current = sim; }, [sim]);
+  useEffect(() => { epsilonRef.current = epsilon; }, [epsilon]);
+  useEffect(() => { obstaclesRef.current = obstacles; }, [obstacles]);
+  useEffect(() => { shieldRef.current = shieldEnabled; }, [shieldEnabled]);
 
   const stepOnce = useCallback(() => {
     const result = stepSim(
@@ -343,9 +171,7 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
   }
 
   function toggleObstacle(row: number, col: number) {
-    if (isCellLocked(row, col)) {
-      return;
-    }
+    if (isCellLocked(row, col)) return;
     const key = `${row},${col}`;
     setObstacles((prev) => {
       const next = new Set(prev);
@@ -358,17 +184,13 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
 
   function trainBurst(episodes = 100) {
     setRunning(false);
-    let current = simRef.current;
-    const targetCompleted = current.completedEpisodes + episodes;
-    let guard = episodes * (MAX_STEPS + 1);
-    while (current.completedEpisodes < targetCompleted && guard > 0) {
-      current = stepSim(current, epsilonRef.current, obstaclesRef.current, shieldRef.current).next;
-      guard -= 1;
-    }
-    const next = {
-      ...current,
-      outcome: `Trained ${episodes} episodes. Average reward is now ${current.completedEpisodes ? (current.rewardTotal / current.completedEpisodes).toFixed(1) : '—'}.`,
-    };
+    const next = runTrainingBurst(
+      simRef.current,
+      episodes,
+      epsilonRef.current,
+      obstaclesRef.current,
+      shieldRef.current,
+    );
     simRef.current = next;
     setSim(next);
     playLabSound('chime');
@@ -381,25 +203,12 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
     epsilonRef.current = INITIAL_EPSILON;
     setObstacles(new Set(DEFAULT_OBSTACLES));
     setShieldEnabled(false);
-    setSim({ ...initialState(), outcome: 'Full reset. Q-values, obstacles, safety shield, history, epsilon (0.20), and the random seed are back to their starting values.' });
+    setSim({
+      ...initialState(),
+      outcome: 'Full reset. Q-values, obstacles, safety shield, history, epsilon (0.20), and the random seed are back to their starting values.',
+    });
   }
 
-  const history = sim.history;
-  const minReward = Math.min(0, ...history);
-  const maxReward = Math.max(10, ...history);
-  const chartX = (index: number) =>
-    history.length <= 1 ? 170 : 36 + (index * 268) / (history.length - 1);
-  const chartY = (value: number) => 150 - ((value - minReward) / (maxReward - minReward)) * 130;
-  const points = history.map((value, index) => `${chartX(index)},${chartY(value)}`).join(' ');
-  const firstRetainedEpisode = sim.completedEpisodes - history.length + 1;
-  const recentCount = Math.min(8, history.length);
-  const recent = history.slice(-8).map((reward, index) => ({
-    episode: firstRetainedEpisode + history.length - recentCount + index,
-    reward,
-  }));
-  const average = sim.completedEpisodes
-    ? (sim.rewardTotal / sim.completedEpisodes).toFixed(1)
-    : null;
   const lastAction = sim.lastAction === null ? null : ACTIONS[sim.lastAction];
 
   return (
@@ -535,69 +344,11 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
         </div>
       </div>
 
-      <figure className='mt-12 min-w-0 border-t border-border pt-8'>
-        <figcaption className='text-sm font-semibold text-primary'>Episode reward history (learning curve)</figcaption>
-        <svg
-          viewBox='0 0 320 190'
-          role='img'
-          aria-label={history.length ? `Line chart of reward per completed episode. ${sim.completedEpisodes} episodes completed${history.length < sim.completedEpisodes ? `, showing the most recent ${history.length} on the chart` : ''}, average reward ${average}, most recent reward ${history[history.length - 1]}.` : 'Line chart of reward per completed episode. No episodes completed yet.'}
-          className='mt-2 h-auto w-full max-w-xl text-muted'
-        >
-          <line x1='36' y1='20' x2='36' y2='150' stroke='currentColor' strokeWidth='1' />
-          <line x1='36' y1='150' x2='304' y2='150' stroke='currentColor' strokeWidth='1' />
-          <text x='32' y={chartY(maxReward) + 4} textAnchor='end' fontSize='11' fill='currentColor'>{maxReward}</text>
-          <text x='32' y={chartY(minReward) + 4} textAnchor='end' fontSize='11' fill='currentColor'>{minReward}</text>
-          <text x='4' y='16' fontSize='11' fill='currentColor'>Reward</text>
-          <text x='304' y='168' textAnchor='end' fontSize='11' fill='currentColor'>Episode →</text>
-          {history.length > 1 ? (
-            <polyline points={points} fill='none' stroke='currentColor' strokeWidth='2' className='text-primary' />
-          ) : null}
-          {history.length > 0 ? (
-            <>
-              <rect x={chartX(history.length - 1) - 4} y={chartY(history[history.length - 1]) - 4} width='8' height='8' fill='currentColor' className='text-primary' />
-              <text x={history.length === 1 ? chartX(0) : 304} textAnchor={history.length === 1 ? 'middle' : 'end'} y={Math.max(chartY(history[history.length - 1]) - 10, 14)} fontSize='11' fill='currentColor'>
-                Latest: episode {sim.completedEpisodes}, reward {history[history.length - 1]}
-              </text>
-            </>
-          ) : (
-            <text x='170' y='90' textAnchor='middle' fontSize='12' fill='currentColor'>Complete an episode to start the curve.</text>
-          )}
-        </svg>
-      </figure>
-
-      <div className='mt-4 min-w-0'>
-        <p className='text-sm leading-6 text-muted'>
-          {history.length
-            ? `${sim.completedEpisodes} completed ${sim.completedEpisodes === 1 ? 'episode' : 'episodes'}${history.length < sim.completedEpisodes ? `; chart shows the most recent ${history.length}` : ''}; average reward ${average}; most recent reward ${history[history.length - 1]}.`
-            : 'No completed episodes yet, so there are no episode rewards to summarise.'}
-        </p>
-        {recent.length > 0 ? (
-          <div className='mt-2 overflow-x-auto'>
-            <table className='w-full max-w-md border-collapse text-left text-sm'>
-              <caption className='pb-2 text-left font-medium text-foreground'>Recent episode rewards</caption>
-              <thead>
-                <tr className='border-b border-border text-muted'>
-                  <th scope='col' className='py-1 pr-4 font-medium'>Episode</th>
-                  <th scope='col' className='py-1 font-medium'>Reward</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((entry) => (
-                  <tr key={entry.episode} className='border-b border-border/60'>
-                    <td className='py-1 pr-4 font-mono text-foreground'>{entry.episode}</td>
-                    <td className='py-1 font-mono text-foreground'>{entry.reward}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-        <p className='mt-4 max-w-2xl text-sm leading-6 text-muted'>
-          Method: tabular Q-learning with learning rate {ALPHA} and discount factor {GAMMA}, seeded
-          pseudo-random exploration so a full reset replays reproducibly. Episodes end at the goal or
-          after {MAX_STEPS} steps.
-        </p>
-      </div>
+      <RlRewardChart
+        history={sim.history}
+        completedEpisodes={sim.completedEpisodes}
+        rewardTotal={sim.rewardTotal}
+      />
     </section>
   );
 }
