@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 
 // Client boundary for the ssr:false dynamic import, so the terminal's
 // JavaScript stays out of the homepage first load. The static heading and
@@ -21,5 +22,9 @@ const Terminal = dynamic(
 );
 
 export function HomeTerminal() {
-  return <Terminal headingLevel={3} />;
+  return (
+    <ChunkErrorBoundary label="the interactive terminal">
+      <Terminal headingLevel={3} />
+    </ChunkErrorBoundary>
+  );
 }

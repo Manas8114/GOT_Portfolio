@@ -302,7 +302,7 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
           <div className='mt-4'>
             <label htmlFor={`${id}-epsilon`} className='text-sm font-medium text-foreground'>
               Exploration rate (epsilon):{' '}
-              <output htmlFor={`${id}-epsilon`} className='font-mono'>{epsilon.toFixed(2)}</output>
+              <output htmlFor={`${id}-epsilon`} className='font-mono'>{Math.round(epsilon * 100)}%</output>
             </label>
             <input
               id={`${id}-epsilon`}
@@ -316,7 +316,7 @@ export function RlPlayground({ className = '' }: RlPlaygroundProps) {
               className='mt-2 min-h-11 w-full accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
             />
             <p id={`${id}-epsilon-help`} className='text-sm text-muted'>
-              0 always exploits the best known action; 1 always explores at random.
+              0% always exploits the best known action; 100% always explores at random.
             </p>
           </div>
 

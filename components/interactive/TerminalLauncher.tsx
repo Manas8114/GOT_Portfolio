@@ -35,7 +35,25 @@ class TerminalErrorBoundary extends Component<
     return { hasError: true };
   }
 
-  componentDidCatch() {
+  componentDidCatch(error: Error) {
+    const message = `${error?.name ?? ''} ${error?.message ?? ''}`;
+    const isChunkLoadError =
+      /chunk|loading (css|script)|failed to fetch|networkerror|import/i.test(message);
+    if (isChunkLoadError) {
+      let alreadyRetried = false;
+      try {
+        alreadyRetried = window.sessionStorage.getItem('chunk-reload-attempted') === '1';
+        if (!alreadyRetried) {
+          window.sessionStorage.setItem('chunk-reload-attempted', '1');
+        }
+      } catch {
+        alreadyRetried = true;
+      }
+      if (!alreadyRetried) {
+        window.location.reload();
+        return;
+      }
+    }
     this.props.onError();
   }
 

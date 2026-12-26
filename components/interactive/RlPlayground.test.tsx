@@ -47,4 +47,13 @@ describe("RlPlayground keyboard controls", () => {
     // Cell 30 is the locked start cell, so focus must stay put.
     expect(document.activeElement).toBe(cell);
   });
+  it("epsilon slider shows its value as a percentage and updates on input", () => {
+    render(<RlPlayground />);
+    const slider = screen.getByRole("slider", { name: /Exploration rate/i }) as HTMLInputElement;
+    expect(slider.value).toBe("0.2");
+    expect(document.body.textContent).toContain("20%");
+    fireEvent.change(slider, { target: { value: "0.75" } });
+    expect(slider.value).toBe("0.75");
+    expect(document.body.textContent).toContain("75%");
+  });
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 
 /**
  * Client boundary for the ssr:false constellation import, so its JavaScript
@@ -36,12 +37,14 @@ export function LazyConstellation({
   headingLevel = 3,
 }: LazyConstellationProps) {
   return (
-    <Constellation
+    <ChunkErrorBoundary label="the constellation" minHeightClass="min-h-[36rem] lg:min-h-[42rem]">
+      <Constellation
       variant={variant}
       heading={heading}
       description={description}
       headingLevel={headingLevel}
       showStaticList={false}
-    />
+      />
+    </ChunkErrorBoundary>
   );
 }
