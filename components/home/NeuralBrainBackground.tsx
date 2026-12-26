@@ -63,6 +63,14 @@ const pulsePaths = [
   [3, 8, 9, 13, 12],
 ] as const;
 
+// Branching pulses (signal splitting at a junction): a main pulse forks
+// partway along its path, so a second, shorter pulse peels off to another
+// neuron. Branch delays are offset half a cycle from their parent paths.
+const branchSpecs = [
+  { path: [7, 12, 13], delay: 0.85 },
+  { path: [6, 10, 5], delay: 4.4 },
+] as const;
+
 export function NeuralBrainBackground({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -144,6 +152,37 @@ export function NeuralBrainBackground({ className = "" }: { className?: string }
             style={{ animationDelay: (pathIndex * 1.7 + 4.2).toFixed(1) + "s" }}
           />
         );
+      })}
+      {branchSpecs.map((branch, branchIndex) => {
+        const branchPoints = branch.path
+          .map((nodeIndex) => nodes[nodeIndex][0] + "," + nodes[nodeIndex][1])
+          .join(" ");
+        const dest = branch.path[branch.path.length - 1];
+        const [cx, cy] = nodes[dest];
+        return [
+          <g key={"branch-" + branchIndex}>
+            <polyline
+              points={branchPoints}
+              pathLength={100}
+              className="neural-pulse-trail"
+              style={{ animationDelay: branch.delay.toFixed(1) + "s" }}
+            />
+            <polyline
+              points={branchPoints}
+              pathLength={100}
+              className="neural-pulse-head"
+              style={{ animationDelay: branch.delay.toFixed(1) + "s" }}
+            />
+          </g>,
+          <circle
+            key={"branch-flare-" + branchIndex}
+            className="neural-flare"
+            cx={cx}
+            cy={cy}
+            r="16"
+            style={{ animationDelay: (branch.delay + 4.2).toFixed(1) + "s" }}
+          />,
+        ];
       })}
     </svg>
   );

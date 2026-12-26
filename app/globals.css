@@ -271,6 +271,52 @@
     }
   }
 
+
+  /* Frosted glass for floating panels only (command palette, menus).
+     Square corners kept; falls back to a solid surface tint where
+     backdrop-filter is unsupported. */
+  .glass-panel {
+    position: relative;
+    z-index: 1;
+    background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 45%);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-panel {
+      background-color: var(--surface);
+    }
+  }
+
+
+  /* One-off hero accent: a slow, faint spiral behind the headline.
+     Rotating by a full turn on a 90s loop keeps motion imperceptible;
+     the global reduced-motion rule freezes it flat. */
+  .hero-spiral {
+    animation: spiral-drift 90s linear infinite;
+  }
+
+  @keyframes spiral-drift {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Oscilloscope strip: a signal trace that sweeps left to right and
+     loops. The dashoffset travels one full pattern length per cycle. */
+  .scope-trace {
+    stroke-dasharray: 120 880;
+    animation: scope-sweep 9s linear infinite;
+  }
+
+  @keyframes scope-sweep {
+    to {
+      stroke-dashoffset: -1000;
+    }
+  }
+
   .panel-enter {
     animation: console-in 420ms ease both;
   }

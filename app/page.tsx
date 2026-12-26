@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Download, Mail } from "lucide-react";
+import { HeroAtmosphere } from "@/components/home/HeroAtmosphere";
 import { ResearchConsole } from "@/components/home/ResearchConsole";
 import { LazyConstellation } from "@/components/interactive/LazyConstellation";
 import { HomeTerminal } from "@/components/interactive/HomeTerminal";
@@ -89,8 +90,9 @@ export default function Home() {
   return (
     <main className="overflow-x-clip [color:var(--foreground)]">
       <JsonLd data={homeStructuredData()} />
-      <section aria-labelledby="home-heading" className="relative isolate overflow-hidden border-b [border-color:var(--border)]">
+      <section aria-labelledby="home-heading" className="relative isolate overflow-hidden border-b pb-16 [border-color:var(--border)]">
         <div aria-hidden="true" className="ruled-paper absolute inset-0 -z-10 opacity-35" />
+        <HeroAtmosphere />
         <div aria-hidden="true" className="absolute inset-y-0 left-2 w-px [background-color:color-mix(in_srgb,var(--primary)_28%,transparent)] sm:left-4 lg:left-6" />
 
         <div className={`${shellClass} relative z-10 grid gap-14 pb-20 pt-16 lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-24`}>
@@ -164,7 +166,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="selected-publications" aria-labelledby="publications-heading" className="scroll-mt-24 py-24 sm:py-32">
+      <section id="selected-publications" aria-labelledby="publications-heading" className="reveal scroll-mt-24 py-24 sm:py-32">
         <div className={shellClass}>
           <SectionHeader
             eyebrow="Selected publications"
@@ -257,7 +259,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="projects-heading" className="relative border-t py-24 [border-color:var(--border)] sm:py-32">
+      <section aria-labelledby="projects-heading" className="reveal relative border-t py-24 [border-color:var(--border)] sm:py-32">
         <div className={shellClass}>
           <SectionHeader
             eyebrow="Featured projects"
@@ -348,7 +350,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="interests-achievements-heading" className="border-t py-24 [border-color:var(--border)] sm:py-32">
+      <section aria-labelledby="interests-achievements-heading" className="reveal border-t py-24 [border-color:var(--border)] sm:py-32">
         <div className={shellClass}>
           <div className="mb-12 max-w-3xl md:mb-16">
             <p className={eyebrowClass}>Direction and recognition</p>
@@ -408,7 +410,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="technology-heading" className="relative border-t py-24 [border-color:var(--border)] sm:py-32">
+      <section aria-labelledby="technology-heading" className="reveal relative border-t py-24 [border-color:var(--border)] sm:py-32">
         <div className={shellClass}>
           <SectionHeader
             eyebrow="Technology and research index"
@@ -469,7 +471,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="terminal-heading" className="border-t pb-16 pt-20 [border-color:var(--border)] sm:pb-20 sm:pt-24">
+      <section aria-labelledby="terminal-heading" className="reveal border-t pb-16 pt-20 [border-color:var(--border)] sm:pb-20 sm:pt-24">
         <div className={shellClass}>
           <div className="mb-10 max-w-3xl md:mb-12">
             <p className={eyebrowClass}>Interactive terminal</p>
@@ -488,7 +490,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="contact-heading" className="pb-24 pt-8 sm:pb-32">
+      <section aria-labelledby="contact-heading" className="reveal pb-24 pt-8 sm:pb-32">
         <div className={shellClass}>
           <div className="border-t-2 py-12 [border-color:var(--primary)] sm:py-16">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-end">

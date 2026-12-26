@@ -212,9 +212,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35" />
         <Dialog.Content
-          className="fixed left-1/2 top-[8vh] z-50 w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-none border border-border border-t-2 border-t-primary bg-surface text-foreground outline-none sm:top-[12vh]"
+          className="fixed left-1/2 top-[8vh] z-50 w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-none border border-border border-t-2 border-t-primary glass-panel text-foreground outline-none sm:top-[12vh]"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             inputRef.current?.focus();

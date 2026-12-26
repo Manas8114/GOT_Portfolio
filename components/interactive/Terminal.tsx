@@ -310,7 +310,7 @@ export function Terminal({
   return (
     <section
       aria-labelledby={headingId}
-      className={`min-w-0 overflow-hidden rounded-none border border-border border-t-2 border-t-primary bg-background text-foreground ${className ?? ''}`}
+      className={`glass-panel min-w-0 overflow-hidden rounded-none border border-border border-t-2 border-t-primary text-foreground ${className ?? ''}`}
     >
       <Heading id={headingId} className="sr-only">
         Interactive terminal

@@ -201,7 +201,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <div id="site-mobile-nav" hidden={!mobileOpen} className="border-t border-border lg:hidden">
+      <div id="site-mobile-nav" hidden={!mobileOpen} className="glass-panel border-t border-border lg:hidden">
         <nav aria-label="Mobile" className="mx-auto flex w-full max-w-[88rem] flex-col px-5 py-3 sm:px-8 lg:px-12">
           {routes.map((route) => (
             <Link
