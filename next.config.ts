@@ -13,6 +13,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { viewTransition: true },
   turbopack: {
     // Pin the workspace root here; a lockfile in the home folder otherwise
     // makes Turbopack resolve and watch from outside this repo.

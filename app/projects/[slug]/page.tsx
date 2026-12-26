@@ -134,7 +134,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
 
         <header>
           <p className="case-eyebrow">Featured project case study</p>
-          <h1>{project.title}</h1>
+          <h1 style={{ viewTransitionName: "project-" + project.slug }}>{project.title}</h1>
           <p className="case-lede">{project.summary}</p>
         </header>
 

@@ -92,7 +92,7 @@ export default function ProjectsPage() {
                 <article className="evidence-row reveal grid gap-10 border-b border-border py-10 lg:grid-cols-12 lg:py-14">
                   <div className="lg:col-span-5">
                     <p className="text-sm font-semibold text-primary">{project.architecture[0]}</p>
-                    <h3 className="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.035em] sm:text-5xl">
+                    <h3 className="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.035em] sm:text-5xl" style={{ viewTransitionName: "project-" + project.slug }}>
                       <Link
                         href={`/projects/${project.slug}`}
                         className={`transition-colors hover:text-primary motion-reduce:transition-none ${focusClass}`}

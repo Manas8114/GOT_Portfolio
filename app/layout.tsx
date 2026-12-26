@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import { NeuralBrainBackground } from "@/components/home/NeuralBrainBackground";
+import { InstrumentGridBackground } from "@/components/home/InstrumentGridBackground";
+import { ScrollRuler } from "@/components/layout/ScrollRuler";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
@@ -93,10 +94,12 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {/* Site-wide neural backdrop: fixed behind everything (z -10), so
+        {/* Site-wide instrument backdrop: fixed behind everything (z -10), so
             glass panels with backdrop-filter sample it while header and
             footer chrome stay crisp above it. */}
-        <NeuralBrainBackground className="neural-brain pointer-events-none fixed -right-64 top-16 -z-10 w-[min(72rem,165vw)] opacity-[0.26] sm:-right-40 sm:opacity-30 lg:opacity-[0.34]" />
+        <InstrumentGridBackground />
+        <div aria-hidden="true" className="paper-grain pointer-events-none fixed inset-0 -z-[9]" />
+        <ScrollRuler />
         <SiteHeader />
         <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
           {children}

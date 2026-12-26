@@ -145,133 +145,6 @@
     background-size: 96px 96px;
   }
 
-  /* Living neural background: pulses of electricity travel along paths of
-     connected neurons, and each destination neuron flares on arrival. */
-  .neural-brain {
-    color: var(--primary);
-    mask-image: radial-gradient(ellipse 72% 68% at 58% 50%, black 42%, transparent 78%);
-  }
-
-  .neural-brain .brain-outline {
-    fill: color-mix(in srgb, var(--primary) 4%, transparent);
-    stroke: color-mix(in srgb, var(--primary) 52%, transparent);
-    stroke-width: 1.6;
-  }
-
-  .neural-brain .brain-centre,
-  .neural-brain .brain-orbit {
-    fill: none;
-    stroke: color-mix(in srgb, var(--primary) 30%, transparent);
-    stroke-width: 1.2;
-  }
-
-  .neural-brain .brain-orbit {
-    stroke-dasharray: 2 10;
-  }
-
-  .neural-brain .neural-synapse {
-    stroke: color-mix(in srgb, var(--primary) 42%, transparent);
-    stroke-width: 1.1;
-    stroke-dasharray: 5 9;
-    animation: synapse-flow 16s linear infinite;
-  }
-
-  .neural-brain .neural-node {
-    fill: var(--background);
-    stroke: var(--primary);
-    stroke-width: 1.6;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: node-pulse 4.8s ease-in-out infinite;
-  }
-
-  .neural-brain .neural-node-core {
-    fill: var(--foreground);
-  }
-
-
-  .neural-brain .neural-pulse-head,
-  .neural-brain .neural-pulse-trail {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .neural-brain .neural-pulse-head {
-    stroke: var(--primary);
-    stroke-width: 3;
-    stroke-dasharray: 7 93;
-    animation: pulse-travel 7s linear infinite;
-  }
-
-  .neural-brain .neural-pulse-trail {
-    stroke: color-mix(in srgb, var(--primary) 55%, transparent);
-    stroke-width: 2;
-    stroke-dasharray: 34 66;
-    animation: pulse-travel 7s linear infinite;
-  }
-
-  .neural-brain .neural-flare {
-    fill: none;
-    stroke: var(--primary);
-    stroke-width: 2;
-    opacity: 0;
-    animation: flare-burst 7s linear infinite;
-  }
-
-  @keyframes pulse-travel {
-    0% {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-    4% {
-      opacity: 1;
-    }
-    56% {
-      opacity: 1;
-    }
-    60%,
-    100% {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
-
-  @keyframes flare-burst {
-    0%,
-    54% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    58% {
-      opacity: 0.9;
-    }
-    72%,
-    100% {
-      opacity: 0;
-      transform: scale(1.9);
-    }
-  }
-
-  @keyframes synapse-flow {
-    to {
-      stroke-dashoffset: -140;
-    }
-  }
-
-  @keyframes node-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(0.86);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.12);
-    }
-  }
-
-
   /* Frosted glass for floating panels only (command palette, menus).
      Square corners kept; falls back to a solid surface tint where
      backdrop-filter is unsupported. */
@@ -291,19 +164,6 @@
   }
 
 
-  /* One-off hero accent: a slow, faint spiral behind the headline.
-     Rotating by a full turn on a 90s loop keeps motion imperceptible;
-     the global reduced-motion rule freezes it flat. */
-  .hero-spiral {
-    animation: spiral-drift 90s linear infinite;
-  }
-
-  @keyframes spiral-drift {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   /* Oscilloscope strip: a signal trace that sweeps left to right and
      loops. The dashoffset travels one full pattern length per cycle. */
   .scope-trace {
@@ -315,6 +175,54 @@
     to {
       stroke-dashoffset: -1000;
     }
+  }
+
+
+  /* Instrument grid backdrop: graph paper + measurement ticks. */
+  .instrument-grid {
+    background-image:
+      linear-gradient(90deg, color-mix(in srgb, var(--border) 26%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--border) 20%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--border) 44%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--border) 36%, transparent) 1px, transparent 1px);
+    background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 55%, transparent 100%);
+  }
+  .instrument-tick { stroke: color-mix(in srgb, var(--primary) 45%, transparent); stroke-width: 1.5; }
+  .instrument-track { stroke: color-mix(in srgb, var(--primary) 30%, transparent); stroke-width: 1.5; }
+  .instrument-pulse {
+    stroke: var(--primary); stroke-width: 2.5; stroke-linecap: square;
+    stroke-dasharray: 14 86; animation: instrument-travel 11s linear infinite;
+  }
+  @keyframes instrument-travel {
+    0% { stroke-dashoffset: 0; opacity: 0; }
+    5%, 55% { opacity: 1; }
+    60%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+  .instrument-label {
+    position: absolute; font-family: var(--font-code), ui-monospace, monospace;
+    font-size: 10px; letter-spacing: 0.18em; color: color-mix(in srgb, var(--muted) 70%, transparent);
+  }
+
+  /* Keyword ticker: one seamless loop per cycle (track holds two copies). */
+  .ticker-track { animation: ticker-scroll 36s linear infinite; }
+  .ticker-track.ticker-paused { animation-play-state: paused; }
+  @keyframes ticker-scroll { to { transform: translateX(-50%); } }
+
+  /* Microinteraction: buttons dip briefly on press (feedback, not decoration). */
+  .press-dip { transition: transform 120ms ease, color 150ms ease, border-color 150ms ease; }
+  .press-dip:active { transform: translateY(1px); }
+  .copy-tick { transition: color 150ms ease; }
+
+  /* Paper grain: tiny inline SVG noise, very low opacity texture. */
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.05; mix-blend-mode: overlay;
+  }
+
+  /* View Transitions: home/index project title morphs into case-study title. */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
   }
 
   .panel-enter {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Download, Mail } from "lucide-react";
 import { HeroAtmosphere } from "@/components/home/HeroAtmosphere";
+import { KeywordTicker } from "@/components/home/KeywordTicker";
 import { ResearchConsole } from "@/components/home/ResearchConsole";
 import { LazyConstellation } from "@/components/interactive/LazyConstellation";
 import { HomeTerminal } from "@/components/interactive/HomeTerminal";
@@ -165,6 +166,7 @@ export default function Home() {
           </nav>
         </div>
       </section>
+      <KeywordTicker />
 
       <section id="selected-publications" aria-labelledby="publications-heading" className="reveal scroll-mt-24 py-24 sm:py-32">
         <div className={shellClass}>
@@ -277,7 +279,7 @@ export default function Home() {
                   <p className="text-sm font-semibold [color:var(--primary)]">
                     {project.architecture[0]}
                   </p>
-                  <h3 className="mt-6 text-3xl tracking-[-0.035em] sm:text-4xl">{project.title}</h3>
+                  <h3 className="mt-6 text-3xl tracking-[-0.035em] sm:text-4xl" style={{ viewTransitionName: "project-" + project.slug }}>{project.title}</h3>
                   <p className="mt-4 text-lg font-medium leading-8">{project.summary}</p>
                   <p className={`mt-4 leading-7 ${mutedClass}`}>{project.approach}</p>
 
