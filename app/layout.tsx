@@ -11,7 +11,8 @@ import { LAB_THEME_INIT_SCRIPT } from "@/lib/lab-theme";
 const displayFont = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  // Headings render at 400/500 (font-medium); 600/700 were downloaded but never used.
+  weight: ["400", "500"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -26,7 +27,8 @@ const bodyFont = IBM_Plex_Sans({
 const codeFont = IBM_Plex_Mono({
   variable: "--font-code",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  // Mono renders at 400/500 only; the 600 file was unused.
+  weight: ["400", "500"],
   display: "swap",
 });
 
